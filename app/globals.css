@@ -1,26 +1,59 @@
 @import "tailwindcss";
-
+/* @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700&display=swap'); */
 :root {
-  --background: #ffffff;
+  --brand-primary: #00475d;
+  --brand-accent: #4db692;
+  --brand-accent-2: #3b9173;
+  --brand-grey: #6c8a93;
+  --brand-background: #edf4f6;
+  --brand-stroke: #6c8a93;
+  --brand-decoration: #4db692;
   --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
+    --brand-background: #0a0a0a;
+    --brand-primary: #ededed;
     --foreground: #ededed;
   }
 }
 
+
+@theme inline {
+  --color-primary: var(--brand-primary);
+  --color-accent: var(--brand-accent);
+  --color-accent-2: var(--brand-accent-2);
+  --color-grey: var(--brand-grey);
+  --color-background: var(--brand-background);
+  --color-stroke: var(--brand-stroke);
+  --color-decoration: var(--brand-decoration);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
 body {
-  background: var(--background);
+  background: var(--color-background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: 'Tajawal', sans-serif;
+}
+
+h1{
+  font-size: 28px;
+  font-weight: bold;
+}
+h2{
+  font-size: 24px;
+  font-weight: bold;
+
+}
+button{
+  font-size: 16px;
+  font-weight: bold;
+
+}
+p{
+  font-size: 16px;
+  font-weight: normal;
+
 }
