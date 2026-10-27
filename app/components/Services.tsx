@@ -9,8 +9,8 @@ export default function Services()
                 خدمتنا
             </h1>
 
-            <div className="grid grid-cols-3 gap-8">
-                <Image src={dummyimg} alt="dummy" className="col-start-1 col-span-1" />
+            <div className="flex flex-col justify-center items-center lg:grid lg:grid-cols-3 lg:gap-8">
+                <Image src={dummyimg} alt="dummy" className="col-start-1 col-span-1 lg:w-fit" />
                 <p className="text-right col-start-2 col-span-2 flex justify-end items-center leading-8">
                     دواك منصة عربية تجمع بين الصيدليات والمرضى لتسهيل عملية البحث عن الأدوية في محيط سكنك أو في مدينتك.
                     اكتب اسم الدواء الذي تبحث عنه، وتعرّف على الصيدليات القريبة التي يتوفر لديها، ثم تواصل معها بسهولة
