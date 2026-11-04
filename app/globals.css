@@ -10,14 +10,14 @@
   --brand-decoration: #4db692;
   --foreground: #171717;
 }
-
+/* 
 @media (prefers-color-scheme: dark) {
   :root {
     --brand-background: #0a0a0a;
     --brand-primary: #ededed;
     --foreground: #ededed;
   }
-}
+} */
 
 
 @theme inline {
