@@ -1,4 +1,4 @@
-import Image from 'next/image'
+import Image, { type ImageProps } from 'next/image'
 
 import phone from "../Icons/phone.svg"
 import location from "../Icons/location.svg"
@@ -6,7 +6,7 @@ type card = {
     name : string,
     location : string,
     phone : string,
-    img : string,
+    img : ImageProps["src"],
 }
 
 export default function Card(info:card)
