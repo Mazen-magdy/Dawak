@@ -1,12 +1,12 @@
-@import "tailwindcss";
 /* @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700&display=swap'); */
+@import "tailwindcss";
 :root {
   --brand-primary: #00475d;
   --brand-accent: #4db692;
   --brand-accent-2: #3b9173;
   --brand-grey: #6c8a93;
   --brand-background: #edf4f6;
-  --brand-stroke: #6c8a93;
+  --brand-stroke: #6C8A93;
   --brand-decoration: #4db692;
   --foreground: #171717;
 }
@@ -32,7 +32,10 @@
   --font-mono: var(--font-geist-mono);
 }
 
+
 body {
+
+  scroll-behavior: smooth;
   background: var(--color-background);
   color: var(--foreground);
   font-family: 'Tajawal', sans-serif;
@@ -56,4 +59,21 @@ p{
   font-size: 16px;
   font-weight: normal;
 
+}
+
+/*Custom styles*/
+
+.orderMed
+{
+  border : solid 1px var(--color-grey);
+  background-color : var(--brand-background);
+}
+
+
+@media (min-width : 768px){
+
+  .card{
+    min-width: 300px ;
+    width : 22%      ; 
+  }
 }

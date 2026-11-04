@@ -8,10 +8,14 @@ export default function Nav()
 
 
     return(
-        <nav className=" z-10 fixed w-full h-18 grid grid-cols-3 items-center bg-primary text-background *:m-3 text-center ">
+        <nav className=" z-10 fixed w-full h-18 flex flex-row justify-between items-center bg-primary text-background  ">
+                <div className="flex flex-row *:hover:scale-105 *:hover:rotate-2 justify-start flex-row-reverse gap-10 items-center  lg:text-2xl *:cursor-pointer">
+                    <span className="name"><a href="#hero">الرئيسية</a></span>
+                    <span className="name"><a href="#pharmacies">الصيدليات</a></span>
+                    <span className="name"><a href="#">عن دواك</a></span>
                 <button className="login cursor-pointer"> <Image src={login} className="w-10" alt="enter"/> </button>
-                <span className="name"><h2>الصيدليات </h2></span>
-                <span className="login flex flex-row justify-end items-center"><h2 className="text-4xl"> دواك </h2> <Image src={logo} alt="logo" className="ml-3 w-10" /> </span>
+                </div>
+                <span className="login flex flex-row justify-end items-center "><h2 className="lg:text-4xl"> دواك </h2> <Image src={logo} alt="logo" className="ml-3 w-10 " /> </span>
         </nav>
     )
 }

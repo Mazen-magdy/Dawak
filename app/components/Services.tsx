@@ -18,7 +18,7 @@ export default function Services()
                 </p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-16 text-right">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-16 text-right *:hover:scale-105 *:transition-all">
                 <article className="rounded-2xl bg-white/60 p-6">
                     <h2 className="text-primary mb-3">ابحث بسهولة</h2>
                     <p className="leading-8">
