@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Nav from "./components/Navbar"
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -17,7 +16,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
 
       <body className="min-h-full flex flex-col lg:*:px-32">
-        <Nav />
         {children}</body>
     </html>
   );

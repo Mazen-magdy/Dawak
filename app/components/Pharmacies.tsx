@@ -9,7 +9,7 @@ export default function Pharmacies()
 {
     
     return(
-        <section className="py-4 flex flex-col justify-center text-center !w-11/12 !self-center *:py-3" id="pharmacies">
+        <section className="py-4 flex flex-col justify-center text-center !w-full !self-center *:py-3" id="pharmacies">
             <h1 className="flex flex-row !items-center justify-end flex-row-reverse gap-4 !text-2xl text-primary ">صيدليات قريبة منك <Image src={location} alt="location"></Image> </h1>
             <div className="flex flex-col gap-6 p-3 lg:p-8 !py-8  lg:w-full   bg-white rounded-2xl">
                 <h1 className="text-8xl w-full text-right  text-primary">اكتشف الصيدليات</h1>
