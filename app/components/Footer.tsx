@@ -5,7 +5,7 @@ import logo from "../icon.svg"
 export default function Footer()
 {
     return(
-        <section className="bg-primary text-background py-3 text-right *:p-2">
+        <section id="footer" className="bg-primary text-background py-3 text-right *:p-2">
             <span className="login flex flex-row justify-end items-center text-4xl">
                 <h2 className="text-4xl"> دواك </h2> 
                 <Image src={logo} alt="logo" className="ml-3 w-10" />
