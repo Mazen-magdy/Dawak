@@ -12,9 +12,9 @@ type card = {
 export default function Card(info:card)
 {
     return(
-        <div className='flex bg-background w-full flex-col p-3 rounded-2xl card'>
-            <Image src={info.img} alt="dummy" className='w-full rounded-2xl'></Image>
-            <div className=' *:flex *:flex-row *:justify-end *:!text-2xl *:text-primary flex flex-col'>
+        <div className='flex bg-background justify-between w-full flex-row lg:flex-col p-3 rounded-2xl card'>
+            <Image src={info.img} alt="dummy" className='w-1/2 lg:w-full rounded-2xl'></Image>
+            <div className=' *:flex *:flex-row  *:justify-end *:!text-sm lg:*:!text-2xl gap-2 *:text-primary flex flex-col'>
                 <p>{info.name}</p>
                 <p>{info.location}<Image src={location} alt="icon" className='ml-3' ></Image></p>
                 <p>{info.phone}<Image src={phone} alt="icon"       className='ml-3' ></Image></p>
