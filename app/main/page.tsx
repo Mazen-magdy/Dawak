@@ -1,9 +1,7 @@
 import Image from "next/image"
 
 
-import DawakLoader from "../components/Loader"
 import Hero from "../components/Hero"
-import Services from "../components/Services"
 import Pharmacies from "../components/Pharmacies"
 import Footer from "../components/Footer"
 
