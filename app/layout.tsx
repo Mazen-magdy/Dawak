@@ -15,8 +15,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={` h-full antialiased`}
     >
 
-      <body className="min-h-full flex flex-col lg:*:px-32">
-        {children}</body>
+      <body className="min-h-full flex flex-col ">
+          {children}
+        </body>
     </html>
   );
 }
