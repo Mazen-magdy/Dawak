@@ -5,7 +5,7 @@ import pharmacy from "../../Icons/signupIcons/Pharmacy.svg"
 export default function Welcome()
 {
     return(
-        <section className="flex flex-col w-full h-fit  items-center gap-4 text-center mt-40 text-primary">
+        <section className="flex flex-col w-full h-fit mt-10 items-center gap-4 text-center text-primary">
             <div className="flex flex-col gap-4">
                 <h1 className="!text-5xl">أهلا بك في دواك!</h1>
                 <p className="text-grey">اختر نوع حسابك لتبدأ</p>

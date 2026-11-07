@@ -13,6 +13,7 @@ export default function Card(info: SignupCardProps)
 {
     const router = useRouter();
     const clickHandler = (_event: React.MouseEvent<HTMLDivElement>) => {
+        console.log(`forward to signup as ${info.id}`)
         router.push(`/signup/createAccount/${info.id}`);
     }
     return(

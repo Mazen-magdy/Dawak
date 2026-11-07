@@ -8,7 +8,7 @@ export default function dashboard()
     return(
         <section className="flex flex-col items-center px-3 lg:!px-[30%]">
         <Circle />
-        <Header />
+        {/* <Header /> */}
         <Welcome />
         </section>
     )

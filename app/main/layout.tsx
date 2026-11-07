@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Nav from "../components/Navbar"
-import "../globals.css";
 
 export const metadata: Metadata = {
   title: "Dawak",
