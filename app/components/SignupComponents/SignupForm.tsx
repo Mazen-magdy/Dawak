@@ -140,7 +140,7 @@ export default function SignupForm()
     return(
         <section className='w-full lg:w-[600px] lg:bg-white border-stroke lg:border-[1px] rounded-xl flex flex-col items-end gap-2 lg:p-8 *:text-primary '>
             <h1>خطوتك الأولى مع دواك!</h1>  
-            <p className="">سجّل حسابك واطلب دواك بسهولة.</p>
+            <p className="!text-grey">سجّل حسابك واطلب دواك بسهولة.</p>
             <form onSubmit={SubmissionHandler} action="#" className='w-full flex flex-col items-center gap-2 *:bg-white p-0 *:h-12 *:rounded-xl *:border-stroke *:border-[1px] *:w-full'>
                 <InputField formData={formData} setFormData={setFormData} field="name" type="text" placeholder="الإسم" Icon={useIcon} />
                 <InputField formData={formData} setFormData={setFormData} field="email" type="email" placeholder="البريد الإلكتروني" Icon={emailIcon} />

@@ -133,16 +133,16 @@ export default function SignupForm()
 
     return(
         <section className='w-full lg:w-[600px] lg:bg-white border-stroke lg:border-[1px] rounded-xl flex flex-col items-end gap-5 lg:p-8 *:text-primary '>
-            <h1 className="lg:!text-5xl ">!أهلا بعودتك</h1>  
-            <p className="">سجل الدخول إلى حسابك للمتابعة.</p>
+            <h1 className=" lg:!text-5xl ">!أهلا بعودتك</h1>  
+            <p className="!text-grey">سجل الدخول إلى حسابك للمتابعة.</p>
             <form onSubmit={SubmissionHandler} action="#" className='w-full flex flex-col items-center gap-5 *:bg-white p-0 *:h-12 *:rounded-xl *:border-stroke *:border-[1px] *:w-full'>
                 <InputField formData={formData} setFormData={setFormData} field="email" type="email" placeholder="البريد الإلكتروني" Icon={emailIcon} />
                 <PasswordField formData={formData} setFormData={setFormData} field="password" placeholder="كلمة المرور" />
-                <p className="border-none text-sm cursor-pointer">هل نسيت كلمة المرور؟</p>
+                <p className="!border-none !bg-transparent text-sm cursor-pointer">هل نسيت كلمة المرور؟</p>
                 <button className="cursor-pointer !rounded-3xl transition-all hover:scale-105 bg-primary! text-white" type="submit">إنشاء حساب</button>
             </form>
-            <div>
-                <p className="font-thin">ليس لديك حساب ؟ <Link href={"/signup"} className="font-bold">إنشاء حساب جديد</Link> </p>
+            <div className="w-full">
+                <p className="font-thin  !text-center">ليس لديك حساب ؟ <Link href={"/signup"} className="font-bold">إنشاء حساب جديد</Link> </p>
             </div>
         </section>
     )

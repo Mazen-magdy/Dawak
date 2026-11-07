@@ -4,8 +4,8 @@
   --brand-primary: #00475d;
   --brand-accent: #4db692;
   --brand-accent-2: #3b9173;
-  --brand-grey: #6c8a9340;
-  --brand-grey-100 : #6C8A93;
+  --brand-grey: #5F7981;
+  --brand-grey-25 : #6C8A9340;
   --brand-background: #edf4f6;
   --brand-background-2:#E4EEF1;
   --brand-stroke: #6C8A9330;
@@ -27,7 +27,7 @@
   --color-accent: var(--brand-accent);
   --color-accent-2: var(--brand-accent-2);
   --color-grey: var(--brand-grey);
-  --color-grey-100: var(--brand-grey-100);
+  --color-grey-25: var(--brand-grey-25);
   --color-background: var(--brand-background);
   --color-background-2: var(--brand-background-2);
   --color-stroke: var(--brand-stroke);

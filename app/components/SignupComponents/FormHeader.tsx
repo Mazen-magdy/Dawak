@@ -6,8 +6,8 @@ export default function FormHeader()
 {
 
     return(
-        <section className='h-40 flex flex-row justify-center'>
-            <Image src={logo} alt='logo' className='' />
+        <section className='h-20 mb-6 lg:h-40 flex flex-col lg:flex-row justify-center'>
+            <Image src={logo} alt='logo' className='size-full' />
             <div className='flex flex-col justify-around items-center *:text-center *:!text-5xl text-primary '>
                 <h2>Dawak</h2>
                 <h2>دواك</h2>
