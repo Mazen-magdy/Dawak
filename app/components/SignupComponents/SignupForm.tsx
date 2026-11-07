@@ -147,10 +147,10 @@ export default function SignupForm()
                 <InputField formData={formData} setFormData={setFormData} field="phone" type="tel" placeholder="رقم الهاتف" Icon={phoneIcon} />
                 <PasswordField formData={formData} setFormData={setFormData} field="password" placeholder="كلمة المرور" />
                 <PasswordField formData={formData} setFormData={setFormData} field="confirmPassword" placeholder="تأكيد كلمة المرور" />
-                <button  type="submit">إنشاء حساب</button>
+                <button className="cursor-pointer transition-all hover:scale-105" type="submit">إنشاء حساب</button>
             </form>
             <div>
-                <p className="font-thin"> لديك حساب بالفعل ؟ <Link href={"../login"} className="font-bold">تسجيل الدخول</Link> </p>
+                <p className="font-thin"> لديك حساب بالفعل ؟ <Link href={"/login"} className="font-bold">تسجيل الدخول</Link> </p>
             </div>
         </section>
     )
