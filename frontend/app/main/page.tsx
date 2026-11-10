@@ -14,7 +14,7 @@ export default function Home() {
   return (
     <>
       <Hero />
-      <Image src={wave} alt="wave" className="w-full !p-0 h-auto" />
+      {/* <Image src={wave} alt="wave" className="w-full !p-0 h-auto" /> */}
       <Pharmacies />
       <Footer />
     </>

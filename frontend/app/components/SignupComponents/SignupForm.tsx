@@ -142,15 +142,15 @@ export default function SignupForm()
             <h1>خطوتك الأولى مع دواك!</h1>  
             <p className="!text-grey">سجّل حسابك واطلب دواك بسهولة.</p>
             <form onSubmit={SubmissionHandler} action="#" className='w-full flex flex-col items-center gap-2 *:bg-white p-0 *:h-12 *:rounded-xl *:border-stroke *:border-[1px] *:w-full'>
-                <InputField formData={formData} setFormData={setFormData} field="name" type="text" placeholder="الإسم" Icon={useIcon} />
+                <InputField formData={formData} setFormData={setFormData} field="name" type="text" placeholder="الاسم" Icon={useIcon} />
                 <InputField formData={formData} setFormData={setFormData} field="email" type="email" placeholder="البريد الإلكتروني" Icon={emailIcon} />
                 <InputField formData={formData} setFormData={setFormData} field="phone" type="tel" placeholder="رقم الهاتف" Icon={phoneIcon} />
                 <PasswordField formData={formData} setFormData={setFormData} field="password" placeholder="كلمة المرور" />
                 <PasswordField formData={formData} setFormData={setFormData} field="confirmPassword" placeholder="تأكيد كلمة المرور" />
-                <button className="cursor-pointer transition-all hover:scale-105" type="submit">إنشاء حساب</button>
+                <button className="cursor-pointer transition-all hover:scale-105 !bg-primary text-white" type="submit">إنشاء حساب</button>
             </form>
-            <div>
-                <p className="font-thin"> لديك حساب بالفعل ؟ <Link href={"/login"} className="font-bold">تسجيل الدخول</Link> </p>
+            <div className="w-full flex flex-row justify-center">
+                <p className="font-thin "> لديك حساب بالفعل ؟ <Link href={"/login"} className="font-bold">تسجيل الدخول</Link> </p>
             </div>
         </section>
     )

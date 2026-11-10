@@ -8,7 +8,7 @@ type CreateAccountProps = {
 };
 
 export default function CreateAccount({ id }: CreateAccountProps) {
-    return <section className="px-4 lg:px-96 flex flex-col items-center py-20 gap-10 w-full h-[100vh] bg-center  signup">
+    return <section className="px-4 lg:px-96 w-[100vw] overflow-hidden! flex flex-col items-center py-20 gap-10 w-full h-[100vh] !min-h-fit bg-center  signup">
         <FormHeader />
         <SignupForm />
     </section>;
