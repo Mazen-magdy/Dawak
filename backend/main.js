@@ -4,6 +4,7 @@ import { createClient } from "@supabase/supabase-js";
 import "dotenv/config";
 
 import getUserData from "./Controllers/getUserData.js";
+import authController from "./Controllers/authController.js";
 
 const app = express();
 const port = 3001;
@@ -57,6 +58,16 @@ Patient:
   // a socket is here 
 
 */
+
+//Patient Signup
+app.post("/auth/signup", authController);
+
+
+
+
+
+
+
 
 /*
 Patient:
