@@ -1,23 +1,43 @@
 import express from "express";
-import cors from "cors"
+import cors from "cors";
+import { createClient } from "@supabase/supabase-js";
+import "dotenv/config";
+
 import getUserData from "./Controllers/getUserData.js";
-import net from "net"
+
 const app = express();
 const port = 3001;
 
+// Supabase
+const supabase = createClient(
+  process.env.SUPABASE_URL,
+  process.env.SUPABASE_SERVICE_ROLE_KEY
+);
+
+// Make Supabase available to controllers through req.supabase
+app.use((req, res, next) => {
+  req.supabase = supabase;
+  next();
+});
+
 const corsOptions = {
-  origin: 'http://localhost:3000', // Replace with your frontend's exact URL and port
+  origin: "http://localhost:3001",
   optionsSuccessStatus: 200,
-  credentials: true // Set to true if your frontend sends cookies or authorization headers
+  credentials: true,
 };
 
 app.use(cors(corsOptions));
 
-app.get('/test', (req, res) => getUserData(req, res) );
-app.post('/', (req, res) => getUserData(req, res) );
+// Parse JSON request bodies
+app.use(express.json());
 
+// Routes
+app.get("/test", getUserData);
+app.post("/", getUserData);
+
+// Start server
 app.listen(port, () => {
-  console.log(`Server is running on port ${port}`);
+  console.log(`Server is running on http://localhost:${port}`);
 });
 
 
@@ -36,7 +56,7 @@ Patient:
   makeRequest 
   // a socket is here 
 
-*/ 
+*/
 
 /*
 Patient:
