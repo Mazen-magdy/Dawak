@@ -4,12 +4,12 @@ export const signup = async (req, res) => {
 
 
     try {
-        const { email, password, fullName } = req.body;
+        const { fullName, email, phone, password } = req.body;
 
-        if (!email || !password || !fullName) {
+        if (!email || !password || !fullName || !phone) {
             return res.status(400).json({
                 success: false,
-                message: "Email, password, and full name are required.",
+                message: "Email, password, full name, and phone are required.",
             });
         }
 
@@ -20,6 +20,8 @@ export const signup = async (req, res) => {
             options: {
                 data: {
                     full_name: fullName,
+                    phone: phone,
+                    account_type: "patient"
                 },
             },
         });

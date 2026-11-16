@@ -60,8 +60,8 @@ Patient:
 */
 
 //Patient Signup
-app.post("/auth/signup", signup);
-app.post("/auth/login", login);
+app.post("/auth/patient/signup", signup);
+app.post("/auth/patient/login", login);
 
 
 
