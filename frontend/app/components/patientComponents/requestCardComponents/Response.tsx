@@ -3,7 +3,7 @@ type ResponseProps = {
 }
 
 export default function Response({ type }: ResponseProps){
-    return<>
+    return<div className="px-8 p-2 rounded-2xl text-center border-2 border-primary">
         {type}
-    </>
+    </div>
 }

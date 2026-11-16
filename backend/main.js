@@ -5,13 +5,7 @@ import net from "net"
 const app = express();
 const port = 3001;
 
-const corsOptions = {
-  origin: 'http://localhost:3000', // Replace with your frontend's exact URL and port
-  optionsSuccessStatus: 200,
-  credentials: true // Set to true if your frontend sends cookies or authorization headers
-};
 
-app.use(cors(corsOptions));
 
 app.get('/test', (req, res) => getUserData(req, res) );
 app.post('/', (req, res) => getUserData(req, res) );
@@ -39,7 +33,7 @@ Patient:
 */ 
 
 /*
-Patient:
+pharmacy:
   signin
   signup
   change_data - changes all data except "location, legal_documents"
