@@ -24,7 +24,7 @@ app.use((req, res, next) => {
 });
 
 app.use(cors({
-  origin: 'http://localhost:3000', // Adjust port to match your frontend dev server
+  origin: ['http://localhost:3000', "https://dawak-pink.vercel.app"] // Adjust port to match your frontend dev server
   credentials: true // Allow cookies/headers if needed
 }));
 
