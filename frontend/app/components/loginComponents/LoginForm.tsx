@@ -121,16 +121,13 @@ const [formData, setFormData] = useState<FormData>({
 const [errormsg, setErrormsg] = useState("");
 
 const router = useRouter();
-    if(localStorage.getItem("token"))
-    {
-        router.push("../../patient")
-    }
+
 
     const SubmissionHandler = async (e: SubmitEvent)=>{
         e.preventDefault();
         try{
             console.log(formData);
-            const data = await fetch(`${server}/auth/patient/login`, {
+            const data = await fetch(`${server}/auth/login`, {
                 method: "POST",
                 headers : {
                     "Content-Type" : "application/json"
