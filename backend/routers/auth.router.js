@@ -5,6 +5,6 @@ const authRouter = express.Router();
 
 // Patient Signup
 authRouter.post("/auth/patient/signup", signup);
-authRouter.post("/auth/patient/login", login);
+authRouter.post("/auth/login", login);
 
 export default authRouter;
