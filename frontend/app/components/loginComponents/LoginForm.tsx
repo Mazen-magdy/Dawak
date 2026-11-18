@@ -3,7 +3,8 @@ import type React from "react";
 
 import Image from "next/image";
 import Link from "next/link";
-import { SubmitEvent, useState } from "react";
+import {useRouter} from 'next/navigation'
+import { SubmitEvent, useState, useRef } from "react";
 
 import eyeIcon from "../../Icons/signupIcons/eye_svgrepo.com.svg";
 import lockIcon from "../../Icons/signupIcons/vectorlock.svg";
@@ -11,7 +12,7 @@ import useIcon from "../../Icons/signupIcons/user_svgrepo.com.svg";
 import emailIcon from "../../Icons/signupIcons/email_svgrepo.com.svg";
 import phoneIcon from "../../Icons/signupIcons/VectorPhone.svg";
 
-const serverUrl = process.env.NEXT_PUBLIC_API_URL;
+
 /* types */
 type FormData = {
     email: string;
@@ -106,27 +107,64 @@ function InputField({
         </div>
     )
 }
-export default function SignupForm()
-{
 
-    const [formData, setFormData] = useState<FormData>({
-        email: "",
-        password: "",
-    })
+type loginform = {
+    server : string | undefined
+}
+
+export default function SignupForm({ server }: loginform)
+{
+const [formData, setFormData] = useState<FormData>({
+    email: "",
+    password: ""
+})
+const [errormsg, setErrormsg] = useState("");
+
+const router = useRouter();
+    if(localStorage.getItem("token"))
+    {
+        router.push("../../patient")
+    }
 
     const SubmissionHandler = async (e: SubmitEvent)=>{
         e.preventDefault();
         try{
-
-            const data = await fetch(`${serverUrl}/`, {
+            console.log(formData);
+            const data = await fetch(`${server}/auth/patient/login`, {
                 method: "POST",
+                headers : {
+                    "Content-Type" : "application/json"
+                },
+                body : JSON.stringify(formData)
             })
             console.log(data);
             const res =  await data.json();
+
+            if(res.message == "Invalid login credentials" )
+            {
+                setErrormsg("هناك خطأ في الإيميل او كلمة المرور");
+            }
+            if(res.statusText == "Unauthorized")
+            {
+                setErrormsg("فعل الإيميل الخاص بك تفقد صندوق البريد");
+
+            }
+            if(res.success)
+            {
+
+                setErrormsg("")
+                localStorage.setItem('token', res.session.access_token)
+                localStorage.setItem('id', res.user.id)
+                
+                router.push('../patient')
+                
+            }
             console.log(res);
         }
-        catch{
-            console.log("error");
+        catch(error){
+            setErrormsg("حد خطأ في الخادم");
+            const err = error as Error;
+            console.log("error", err);
         }
     }
 
@@ -139,11 +177,13 @@ export default function SignupForm()
                 <InputField formData={formData} setFormData={setFormData} field="email" type="email" placeholder="البريد الإلكتروني" Icon={emailIcon} />
                 <PasswordField formData={formData} setFormData={setFormData} field="password" placeholder="كلمة المرور" />
                 <p className="!border-none !bg-transparent text-sm cursor-pointer">هل نسيت كلمة المرور؟</p>
-                <button className="cursor-pointer !rounded-3xl transition-all hover:scale-105 bg-primary! text-white" type="submit">إنشاء حساب</button>
+                <button className="cursor-pointer !rounded-3xl transition-all hover:scale-105 bg-primary! text-white" type="submit">تسجيل الدخول</button>
             </form>
             <div className="w-full">
                 <p className="font-thin  !text-center">ليس لديك حساب ؟ <Link href={"/signup"} className="font-bold">إنشاء حساب جديد</Link> </p>
             </div>
+
+            <p className="w-full text-center text-red-500!">{errormsg}</p>
         </section>
     )
 }

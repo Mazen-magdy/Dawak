@@ -3,6 +3,7 @@ import type React from "react";
 
 import Image from "next/image";
 import Link from "next/link";
+import {useRouter} from "next/navigation";
 import { SubmitEvent, useState } from "react";
 
 import eyeIcon from "../../Icons/signupIcons/eye_svgrepo.com.svg";
@@ -11,10 +12,9 @@ import useIcon from "../../Icons/signupIcons/user_svgrepo.com.svg";
 import emailIcon from "../../Icons/signupIcons/email_svgrepo.com.svg";
 import phoneIcon from "../../Icons/signupIcons/VectorPhone.svg";
 
-const serverUrl = process.env.NEXT_PUBLIC_API_URL;
 /* types */
 type FormData = {
-    name: string;
+    fullName: string;
     email: string;
     phone: string;
     password: string;
@@ -109,29 +109,56 @@ function InputField({
         </div>
     )
 }
-export default function SignupForm()
+
+type signupProp = {
+    server : string | undefined
+}
+export default function SignupForm({server} : signupProp)
 {
 
     const [formData, setFormData] = useState<FormData>({
-        name: "",
+        fullName: "",
         email: "",
         phone: "",
         password: "",
         confirmPassword: "",
-    })
-
+    });
+    const router = useRouter();
+    const [errormsg ,setErrormsg] = useState("");
     const SubmissionHandler = async (e: SubmitEvent)=>{
         e.preventDefault();
+        if(formData.password != formData.confirmPassword){
+            setErrormsg("تحقق من تأكيد كلمة المرور")
+            return;
+        }
         try{
 
-            const data = await fetch(`${serverUrl}/`, {
+            const data = await fetch(`${server}/auth/patient/signup`, {
                 method: "POST",
+                headers : {
+                    "Content-Type" : "application/json"
+                },
+                body : JSON.stringify(formData)
             })
             console.log(data);
             const res =  await data.json();
             console.log(res);
+            if(res.message == "Invalid login credentials" )
+            {
+                setErrormsg("invalid username or password");
+            }
+            if(res.success)
+            {
+                
+                setErrormsg("");
+                router.push("../../../login");
+            }
+            else{
+                setErrormsg(res.message)
+            }
         }
         catch{
+            setErrormsg("an error occured")
             console.log("error");
         }
     }
@@ -142,7 +169,7 @@ export default function SignupForm()
             <h1>خطوتك الأولى مع دواك!</h1>  
             <p className="!text-grey">سجّل حسابك واطلب دواك بسهولة.</p>
             <form onSubmit={SubmissionHandler} action="#" className='w-full flex flex-col items-center gap-2 *:bg-white p-0 *:h-12 *:rounded-xl *:border-stroke *:border-[1px] *:w-full'>
-                <InputField formData={formData} setFormData={setFormData} field="name" type="text" placeholder="الاسم" Icon={useIcon} />
+                <InputField formData={formData} setFormData={setFormData} field="fullName" type="text" placeholder="الاسم" Icon={useIcon} />
                 <InputField formData={formData} setFormData={setFormData} field="email" type="email" placeholder="البريد الإلكتروني" Icon={emailIcon} />
                 <InputField formData={formData} setFormData={setFormData} field="phone" type="tel" placeholder="رقم الهاتف" Icon={phoneIcon} />
                 <PasswordField formData={formData} setFormData={setFormData} field="password" placeholder="كلمة المرور" />
@@ -152,6 +179,7 @@ export default function SignupForm()
             <div className="w-full flex flex-row justify-center">
                 <p className="font-thin "> لديك حساب بالفعل ؟ <Link href={"/login"} className="font-bold">تسجيل الدخول</Link> </p>
             </div>
+            <p className="w-full text-center text-red-500!">{errormsg}</p>
         </section>
     )
 }

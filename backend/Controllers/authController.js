@@ -1,7 +1,7 @@
 //Signup with email
-
+import { success } from 'zod';
+import { signinSchema } from '../schemas/auth.schema.js';
 export const signup = async (req, res) => {
-
 
     try {
         console.log("Signup request body:", req.body);
@@ -59,10 +59,19 @@ export const signup = async (req, res) => {
 
 // Login with email and password
 export const login = async (req, res) => {
+    const result = signinSchema.safeParse(req.body);
+    console.log(result.data);
+    if(result.success == 0) // validate if they are already sent or not
+    {
+        return res.status(400).json({
+            message : "invaild incoming data",
+            success: false,
+        })
+    }
     try {
-        const { email, password } = req.body;
+        const { email, password } = result.data;  
 
-        if (!email || !password) {
+        if (!email || !password) {  // validate if they are empty or not 
             return res.status(400).json({
                 success: false,
                 message: "Email and password are required.",

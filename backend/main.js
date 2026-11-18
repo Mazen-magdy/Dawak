@@ -23,11 +23,10 @@ app.use((req, res, next) => {
   next();
 });
 
-const corsOptions = {
-  origin: "http://localhost:3001",
-  optionsSuccessStatus: 200,
-  credentials: true,
-};
+app.use(cors({
+  origin: 'http://localhost:3000', // Adjust port to match your frontend dev server
+  credentials: true // Allow cookies/headers if needed
+}));
 
 
 // Parse JSON request bodies
