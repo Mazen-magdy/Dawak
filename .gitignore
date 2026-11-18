@@ -19,6 +19,24 @@
 
 # production
 /build
+/mobile/build/
+
+# Flutter / Dart
+/mobile/.dart_tool/
+/mobile/.flutter-plugins
+/mobile/.flutter-plugins-dependencies
+/mobile/.packages
+/mobile/.pub-cache/
+/mobile/.pub/
+/mobile/ios/Pods/
+/mobile/ios/.symlinks/
+/mobile/ios/Flutter/ephemeral/
+/mobile/android/.gradle/
+/mobile/android/local.properties
+
+# Xcode
+*.xcuserstate
+DerivedData/
 
 # misc
 .DS_Store
@@ -30,7 +48,7 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files (can opt-in for committing if needed)
+# env files
 .env*
 
 # vercel
