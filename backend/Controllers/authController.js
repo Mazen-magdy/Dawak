@@ -4,6 +4,7 @@ export const signup = async (req, res) => {
 
 
     try {
+        console.log("Signup request body:", req.body);
         const { fullName, email, phone, password } = req.body;
 
         if (!email || !password || !fullName || !phone) {

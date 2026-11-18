@@ -3,13 +3,15 @@ import cors from "cors";
 import { createClient } from "@supabase/supabase-js";
 import "dotenv/config";
 
+import authRouter from "./routers/auth.router.js";
+
 import getUserData from "./Controllers/getUserData.js";
 import { signup, login } from "./Controllers/authController.js";
 
 const app = express();
 const port = 3001;
 
-// Supabase
+// Supabase 
 const supabase = createClient(
   process.env.SUPABASE_URL,
   process.env.SUPABASE_SERVICE_ROLE_KEY
@@ -31,9 +33,15 @@ const corsOptions = {
 // Parse JSON request bodies
 app.use(express.json());
 
-// Routes
+//check
+app.get('/', (req, res) => {
+  res.send('Server is running');
+})
 app.get("/test", getUserData);
 app.post("/", getUserData);
+
+// Routes
+app.use("/auth", authRouter);
 
 // Start server
 app.listen(port, () => {
