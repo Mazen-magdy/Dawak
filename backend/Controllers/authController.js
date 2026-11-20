@@ -35,6 +35,25 @@ export const signup = async (req, res) => {
             });
         }
 
+        const { data: updatedUser, error: metadataError } =
+        await req.supabase.auth.admin.updateUserById(
+            data.user.id,
+            {
+                app_metadata: {
+                    account_type: "patient"
+                }
+            }
+        );
+
+        if (metadataError) {
+            console.error("Metadata update error:", metadataError);
+
+            return res.status(500).json({
+                success: false,
+                message: "Failed to save account type."
+            });
+        }    
+
         return res.status(201).json({
             success: true,
             message: "Signup successful. Check your email for verification.",

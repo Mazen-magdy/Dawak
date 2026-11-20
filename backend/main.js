@@ -4,7 +4,7 @@ import { createClient } from "@supabase/supabase-js";
 import "dotenv/config";
 
 import authRouter from "./routers/auth.router.js";
-
+import patientRouter from "./routers/patient.router.js";
 import getUserData from "./Controllers/getUserData.js";
 import { signup, login } from "./Controllers/authController.js";
 
@@ -41,7 +41,12 @@ app.post("/", getUserData);
 
 // Routes
 app.use("/auth", authRouter);
-
+app.use("/patient", (req, res, next) => {
+    console.log("Patient request received:", req.method, req.originalUrl);
+    next();
+});
+app.use("/patient", patientRouter);
+console.log("Patient route mounted");
 // Start server
 app.listen(port, () => {
   console.log(`Server is running on http://localhost:${port}`);
