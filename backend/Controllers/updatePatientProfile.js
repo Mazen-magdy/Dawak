@@ -3,14 +3,20 @@ import { updatePatientProfileSchema } from "../schemas/patient.schema.js";
 
 const updatePatientProfile = async (req, res) => {
     try {
-        // Extract patient ID separately from profile data
-        const { id, ...profileData } = req.body;
+        /*// Extract patient ID separately from profile data
+        const { id, ...profileData } = req.body;*/
+
+        // Get the authenticated user's ID from the verified access token
+        const id = req.user.id;
+
+        // Extract profile data from the request body
+        const profileData = req.body;
 
         // Check if patient ID was provided
         if (!id) {
             return res.status(400).json({
                 success: false,
-                message: "Patient ID is required."
+                message: "Invalid authenticated user."
             });
         }
 

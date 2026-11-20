@@ -1,13 +1,16 @@
 const getPatientProfile = async (req, res) => {
     try {
-        // Get patient ID from query parameters (temporary)
-        const { id } = req.query;
+        /*// Get patient ID from query parameters (temporary)
+        const { id } = req.query;*/
+
+        // Get the authenticated user's ID from the verified access token
+        const id = req.user.id;
 
         // Check if patient ID was provided
         if (!id) {
             return res.status(400).json({
                 success: false,
-                message: "Patient ID is required."
+                message: "Invalid authenticated user."
             });
         }
 
@@ -16,7 +19,7 @@ const getPatientProfile = async (req, res) => {
             .from("patient")
             .select("name, email, phone, img, address")
             .eq("id", id)
-            .maybeSingle();
+            //.maybeSingle();
 
         // Handle Supabase errors
         if (error) {

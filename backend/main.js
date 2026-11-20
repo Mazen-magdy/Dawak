@@ -46,7 +46,7 @@ app.use("/patient", (req, res, next) => {
     next();
 });
 app.use("/patient", patientRouter);
-console.log("Patient route mounted");
+
 // Start server
 app.listen(port, () => {
   console.log(`Server is running on http://localhost:${port}`);
