@@ -14,7 +14,7 @@ const authorizeAccountType = (allowedAccountType) => {
         }
 
         // Get the authenticated user's account type from Supabase metadata
-        const accountType = req.user.app_metadata.account_type;
+        const accountType = req.user.user_metadata.account_type;
 
         // Check if the user's account type matches the allowed account type
         if (accountType !== allowedAccountType) {

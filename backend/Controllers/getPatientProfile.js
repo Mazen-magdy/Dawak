@@ -19,7 +19,7 @@ const getPatientProfile = async (req, res) => {
             .from("patient")
             .select("name, email, phone, img, address")
             .eq("id", id)
-            //.maybeSingle();
+        //.maybeSingle();
 
         // Handle Supabase errors
         if (error) {

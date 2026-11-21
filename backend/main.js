@@ -42,8 +42,8 @@ app.post("/", getUserData);
 // Routes
 app.use("/auth", authRouter);
 app.use("/patient", (req, res, next) => {
-    console.log("Patient request received:", req.method, req.originalUrl);
-    next();
+  console.log("Patient request received:", req.method, req.originalUrl);
+  next();
 });
 app.use("/patient", patientRouter);
 
@@ -73,12 +73,6 @@ Patient:
 //Patient Signup
 app.post("/auth/patient/signup", signup);
 app.post("/auth/login", login);
-
-
-
-
-
-
 
 
 /*
