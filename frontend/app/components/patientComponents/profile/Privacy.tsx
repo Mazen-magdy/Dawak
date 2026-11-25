@@ -31,9 +31,9 @@ export default function Privacy(){
                 </button>
             </div>
         </div>
-        <div className="flex flex-row text-error p-4 bg-white w-full justify-baseline gap-4 flex-row-reverse cursor-pointer hover:opacity-70 transition-all" onClick={Signout}>
+        <div className="rounded-xl flex flex-row text-error p-4 bg-white w-full justify-baseline gap-4 flex-row-reverse cursor-pointer hover:opacity-70 transition-all" onClick={Signout}>
             <Image src={logout} alt="logout" />
-            <p className="text-xl! " >تسجيل الخروج</p>
+            <p className="text-xl!" >تسجيل الخروج</p>
         </div>
     </div>
 }

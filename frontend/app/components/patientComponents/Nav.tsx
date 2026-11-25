@@ -54,7 +54,7 @@ export default function Nav({image} : {image:string})
 {
     const [hideState, setHideState] = useState(1);
     return<div className="fixed z-10 text-white w-full text-xl py-2 px-5 flex flex-row flex-row-reverse min-[769px]:flex-row gap-20 items-center bg-primary ">
-        <Image src={image} alt="profile" className="size-14 shrink-1  rounded-full bg-white" />
+        <Image src={image} alt="profile" className="size-14 shrink-1  rounded-full bg-white" onClick={()=> redirect('/patient/profile')} />
         <div className="w-full">
             <div className="min-[769px]:hidden">
                 <SmallWindow setter={setHideState} state={hideState} />
