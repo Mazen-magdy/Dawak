@@ -1,6 +1,17 @@
 //Signup with email
 
 import { signinSchema } from '../schemas/auth.schema.js';
+
+
+import { createClient } from "@supabase/supabase-js";
+
+
+const supabaseAuth = createClient(
+    process.env.SUPABASE_URL,
+    process.env.SUPABASE_SERVICE_ROLE_KEY
+);
+
+
 export const signup = async (req, res) => {
 
     try {
@@ -15,7 +26,7 @@ export const signup = async (req, res) => {
         }
 
 
-        const { data, error } = await req.supabase.auth.signUp({
+        const { data, error } = await supabaseAuth.auth.signUp({
             email,
             password,
             options: {
@@ -36,14 +47,14 @@ export const signup = async (req, res) => {
         }
 
         const { data: updatedUser, error: metadataError } =
-        await req.supabase.auth.admin.updateUserById(
-            data.user.id,
-            {
-                app_metadata: {
-                    account_type: "patient"
+            await supabaseAuth.auth.admin.updateUserById(
+                data.user.id,
+                {
+                    user_metadata: {
+                        account_type: "patient"
+                    }
                 }
-            }
-        );
+            );
 
         if (metadataError) {
             console.error("Metadata update error:", metadataError);
@@ -52,7 +63,7 @@ export const signup = async (req, res) => {
                 success: false,
                 message: "Failed to save account type."
             });
-        }    
+        }
 
         return res.status(201).json({
             success: true,
@@ -97,7 +108,7 @@ export const login = async (req, res) => {
             });
         }
 
-        const { data, error } = await req.supabase.auth.signInWithPassword({
+        const { data, error } = await supabaseAuth.auth.signInWithPassword({
             email,
             password,
         });
