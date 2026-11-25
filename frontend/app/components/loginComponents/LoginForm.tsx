@@ -11,6 +11,7 @@ import lockIcon from "../../Icons/signupIcons/vectorlock.svg";
 import useIcon from "../../Icons/signupIcons/user_svgrepo.com.svg";
 import emailIcon from "../../Icons/signupIcons/email_svgrepo.com.svg";
 import phoneIcon from "../../Icons/signupIcons/VectorPhone.svg";
+import Loader from "../Loader";
 
 
 /* types */
@@ -118,6 +119,7 @@ const [formData, setFormData] = useState<FormData>({
     email: "",
     password: ""
 })
+const [isLoading, setIsLoading] = useState(false);
 const [errormsg, setErrormsg] = useState("");
 
 const router = useRouter();
@@ -125,9 +127,10 @@ const router = useRouter();
 
     const SubmissionHandler = async (e: SubmitEvent)=>{
         e.preventDefault();
+        setIsLoading(true);
         try{
             console.log(formData);
-            const data = await fetch(`${server}/auth/login`, {
+            const data = await fetch(`/api/auth/login`, {
                 method: "POST",
                 headers : {
                     "Content-Type" : "application/json"
@@ -136,7 +139,7 @@ const router = useRouter();
             })
             console.log(data);
             const res =  await data.json();
-
+            
             if(res.message == "Invalid login credentials" )
             {
                 setErrormsg("هناك خطأ في الإيميل او كلمة المرور");
@@ -150,16 +153,15 @@ const router = useRouter();
             {
 
                 setErrormsg("")
-                localStorage.setItem('token', res.session.access_token)
-                localStorage.setItem('id', res.user.id)
-                
                 router.push('../patient')
-                
+                return
             }
             console.log(res);
+            setIsLoading(false);
         }
         catch(error){
             setErrormsg("حد خطأ في الخادم");
+            setIsLoading(false);
             const err = error as Error;
             console.log("error", err);
         }
@@ -174,7 +176,11 @@ const router = useRouter();
                 <InputField formData={formData} setFormData={setFormData} field="email" type="email" placeholder="البريد الإلكتروني" Icon={emailIcon} />
                 <PasswordField formData={formData} setFormData={setFormData} field="password" placeholder="كلمة المرور" />
                 <p className="!border-none !bg-transparent text-sm cursor-pointer">هل نسيت كلمة المرور؟</p>
-                <button className="cursor-pointer !rounded-3xl transition-all hover:scale-105 bg-primary! text-white" type="submit">تسجيل الدخول</button>
+                <button disabled={isLoading} className="cursor-pointer !rounded-3xl transition-all hover:scale-105 bg-primary! text-white disabled:cursor-wait" type="submit">
+                    {isLoading
+                        ? <Loader width="w-full" height="h-full" theme="light" logoClassName="w-8 h-8 object-contain" />
+                        : "تسجيل الدخول"}
+                </button>
             </form>
             <div className="w-full">
                 <p className="font-thin  !text-center">ليس لديك حساب ؟ <Link href={"/signup"} className="font-bold">إنشاء حساب جديد</Link> </p>

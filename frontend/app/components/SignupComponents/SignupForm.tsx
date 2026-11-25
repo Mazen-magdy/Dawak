@@ -11,6 +11,7 @@ import lockIcon from "../../Icons/signupIcons/vectorlock.svg";
 import useIcon from "../../Icons/signupIcons/user_svgrepo.com.svg";
 import emailIcon from "../../Icons/signupIcons/email_svgrepo.com.svg";
 import phoneIcon from "../../Icons/signupIcons/VectorPhone.svg";
+import Loader from "../Loader";
 
 /* types */
 type FormData = {
@@ -125,12 +126,14 @@ export default function SignupForm({server} : signupProp)
     });
     const router = useRouter();
     const [errormsg ,setErrormsg] = useState("");
+    const [isLoading, setIsLoading] = useState(false);
     const SubmissionHandler = async (e: SubmitEvent)=>{
         e.preventDefault();
         if(formData.password != formData.confirmPassword){
             setErrormsg("تحقق من تأكيد كلمة المرور")
             return;
         }
+        setIsLoading(true);
         try{
 
             const data = await fetch(`${server}/auth/patient/signup`, {
@@ -152,13 +155,16 @@ export default function SignupForm({server} : signupProp)
                 
                 setErrormsg("");
                 router.push("../../../login");
+                return;
             }
             else{
                 setErrormsg(res.message)
             }
+            setIsLoading(false);
         }
         catch{
             setErrormsg("an error occured")
+            setIsLoading(false);
             console.log("error");
         }
     }
@@ -174,7 +180,11 @@ export default function SignupForm({server} : signupProp)
                 <InputField formData={formData} setFormData={setFormData} field="phone" type="tel" placeholder="رقم الهاتف" Icon={phoneIcon} />
                 <PasswordField formData={formData} setFormData={setFormData} field="password" placeholder="كلمة المرور" />
                 <PasswordField formData={formData} setFormData={setFormData} field="confirmPassword" placeholder="تأكيد كلمة المرور" />
-                <button className="cursor-pointer transition-all hover:scale-105 !bg-primary text-white" type="submit">إنشاء حساب</button>
+                <button disabled={isLoading} className="cursor-pointer transition-all hover:scale-105 !bg-primary text-white disabled:cursor-wait" type="submit">
+                    {isLoading
+                        ? <Loader width="w-full" height="h-full" theme="light" logoClassName="w-8 h-8 object-contain" />
+                        : "إنشاء حساب"}
+                </button>
             </form>
             <div className="w-full flex flex-row justify-center">
                 <p className="font-thin "> لديك حساب بالفعل ؟ <Link href={"/login"} className="font-bold">تسجيل الدخول</Link> </p>
