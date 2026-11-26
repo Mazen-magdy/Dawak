@@ -17,7 +17,7 @@ const getPatientProfile = async (req, res) => {
         // Fetch patient profile from Supabase
         const { data, error } = await req.supabase
             .from("patient")
-            .select("name, email, phone, img, address")
+            .select("name, email, phone, img, address, last_modified")
             .eq("id", id)
             .maybeSingle();
 

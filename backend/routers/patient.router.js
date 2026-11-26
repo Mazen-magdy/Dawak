@@ -1,5 +1,5 @@
 import express from "express";
-import updatePatientProfile from "../Controllers/updatePatientProfile.js";
+import { updatePatientProfile, updatePatientEmail, updatePatientPassword } from "../Controllers/updatePatientProfile.js";
 import getPatientProfile from "../Controllers/getPatientProfile.js";
 
 // Import authentication middleware to verify the user's access token
@@ -17,6 +17,8 @@ patientRouter.use(authorizeAccountType("patient"));
 
 // Update patient profile
 patientRouter.patch("/profile", updatePatientProfile);
+patientRouter.patch("/profile/email", updatePatientEmail);
+patientRouter.patch("/profile/password", updatePatientPassword);
 
 // Get patient profile
 patientRouter.get("/profile", getPatientProfile);
