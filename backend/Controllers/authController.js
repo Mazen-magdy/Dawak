@@ -85,7 +85,95 @@ export const signup = async (req, res) => {
 }
 
 
-//export default signup
+
+
+export const pharmacySignup = async (req, res) => {
+    try {
+        const {
+            pharmacyName,
+            address,
+            latitude,
+            longitude,
+            email,
+            phone,
+            password
+        } = req.body;
+
+        // Validate required fields
+        if (
+            !email ||
+            !password ||
+            !pharmacyName ||
+            !phone ||
+            !address ||
+            latitude == null ||
+            longitude == null
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Pharmacy name, address, latitude, longitude, email, password, and phone are required."
+            });
+        }
+
+        // Validate coordinates
+        const lat = Number(latitude);
+        const lng = Number(longitude);
+
+        if (
+            !Number.isFinite(lat) ||
+            !Number.isFinite(lng) ||
+            lat < -90 || lat > 90 ||
+            lng < -180 || lng > 180
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid latitude or longitude."
+            });
+        }
+
+        // Create Supabase Auth user
+        const { data, error } = await supabaseAuth.auth.signUp({
+            email,
+            password,
+            options: {
+                data: {
+                    pharmacy_name: pharmacyName,
+                    address: address,
+                    latitude: lat,
+                    longitude: lng,
+                    phone: phone,
+                    account_type: "pharmacy"
+                }
+            }
+        });
+
+        if (error) {
+            return res.status(400).json({
+                success: false,
+                message: error.message
+            });
+        }
+
+        return res.status(201).json({
+            success: true,
+            message: "Pharmacy signup successful. Check your email for verification.",
+            user: data.user,
+            session: data.session
+        });
+
+    } catch (error) {
+        console.error("Pharmacy signup error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Internal server error."
+        });
+    }
+};
+
+
+
+
 
 // Login with email and password
 export const login = async (req, res) => {
