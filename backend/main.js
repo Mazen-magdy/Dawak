@@ -39,6 +39,7 @@ app.get('/', (req, res) => {
 app.get("/test", getUserData);
 app.post("/", getUserData);
 
+
 // Routes
 app.use("/auth", authRouter);
 app.use("/patient", (req, res, next) => {
@@ -49,10 +50,10 @@ app.use("/patient", patientRouter);
 
 // Start server
 app.listen(port, () => {
-  console.log(`Server is running on http://localhost:${port}`);
+  console.log(`Server Is running on http://localhost:${port}`);
 });
 
-
+// deploy revive comment
 
 /*
 Patient:
