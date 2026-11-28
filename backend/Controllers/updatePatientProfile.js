@@ -1,7 +1,9 @@
 
 import { updatePatientProfileSchema } from "../schemas/patient.schema.js";
+import { supabaseAuth } from "../Controllers/authController.js";
+import { z } from "zod";
 
-const updatePatientProfile = async (req, res) => {
+export const updatePatientProfile = async (req, res) => {
     try {
         /*// Extract patient ID separately from profile data
         const { id, ...profileData } = req.body;*/
@@ -87,4 +89,145 @@ const updatePatientProfile = async (req, res) => {
     }
 };
 
-export default updatePatientProfile;
+
+export const updatePatientEmail = async (req, res) => {
+    try {
+        const id = req.user.id;
+        const { email } = req.body;
+
+        // Validate email
+        const emailSchema = z.string().email();
+
+        if (!emailSchema.safeParse(email).success) {
+            return res.status(400).json({
+                success: false,
+                message: "Please provide a valid email address."
+            });
+        }
+
+        // Update email in Supabase Auth
+        const { data: authData, error: authError } =
+            await req.supabase.auth.admin.updateUserById(id, {
+                email: email,
+                email_confirm: true
+            });
+
+        if (authError) {
+            return res.status(400).json({
+                success: false,
+                message: authError.message
+            });
+        }
+
+        // Update patient table
+        const { data: patientData, error: patientError } =
+            await req.supabase
+                .from("patient")
+                .update({
+                    email: email,
+                    last_modified: new Date().toISOString()
+                })
+                .eq("id", id)
+                .select()
+                .single();
+
+        if (patientError) {
+            console.error("Patient email update error:", patientError);
+
+            return res.status(500).json({
+                success: false,
+                message: "Auth email updated, but patient email update failed."
+            });
+        }
+
+        return res.status(200).json({
+            success: true,
+            message: "Email updated successfully.",
+            data: {
+                patient: patientData,
+                auth_email: authData.user.email
+            }
+        });
+
+    } catch (error) {
+        console.error("Update patient email error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Internal server error."
+        });
+    }
+};
+
+
+
+export const updatePatientPassword = async (req, res) => {
+    try {
+        const id = req.user.id;
+        const { currentPassword, newPassword } = req.body;
+
+        // Validate input
+        if (!currentPassword || !newPassword) {
+            return res.status(400).json({
+                success: false,
+                message: "Current password and new password are required."
+            });
+        }
+
+        if (typeof currentPassword !== "string" ||
+            typeof newPassword !== "string" ||
+            newPassword.length < 8) {
+            return res.status(400).json({
+                success: false,
+                message: "New password must contain at least 8 characters."
+            });
+        }
+
+        if (currentPassword === newPassword) {
+            return res.status(400).json({
+                success: false,
+                message: "New password must be different from the current password."
+            });
+        }
+
+        // Verify current password
+        const { data: userData, error: verifyError } =
+            await supabaseAuth.auth.signInWithPassword({
+                email: req.user.email,
+                password: currentPassword
+            });
+
+        if (verifyError || !userData.user || userData.user.id !== id) {
+            return res.status(400).json({
+                success: false,
+                message: "Current password is incorrect."
+            });
+        }
+
+        // Update password
+        const { data, error } =
+            await supabaseAuth.auth.admin.updateUserById(id, {
+                password: newPassword
+            });
+
+        if (error) {
+            return res.status(400).json({
+                success: false,
+                message: error.message
+            });
+        }
+
+        return res.status(200).json({
+            success: true,
+            message: "Password updated successfully."
+        });
+
+    } catch (error) {
+        console.error("Update patient password error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Internal server error."
+        });
+    }
+};
