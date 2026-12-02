@@ -161,7 +161,7 @@ export default function SignupForm({server} : signupProp)
                 <PasswordField formData={formData} setFormData={setFormData} field="password" placeholder="كلمة المرور" />
                 <PasswordField formData={formData} setFormData={setFormData} field="confirmPassword" placeholder="تأكيد كلمة المرور" />
                 <FileField formData={formData} setFormData={setFormData} field="documents" placeholder="الوثائق الرسمية للصيدلية" />
-                <MapField formData={formData} setFormData={setFormData} placeholder="موقع الصيدلية: " />
+                <MapField formData={formData} setFormData={setFormData} placeholder="موقع الصيدلية " />
                 <button disabled={isLoading} className="cursor-pointer transition-all hover:scale-105 !bg-primary text-white disabled:cursor-wait" type="submit">
                     {isLoading
                         ? <Loader width="w-full" height="h-full" theme="light" logoClassName="w-8 h-8 object-contain" />
