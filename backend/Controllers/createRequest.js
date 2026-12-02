@@ -6,6 +6,7 @@ const createRequest = async (req, res) => {
     try {
         // Get the data sent from the frontend
         const requestData = req.body;
+        console.log("Request Body: ", requestData);
 
         // Validate the received data using Zod
         const result = createRequestSchema.safeParse(requestData);
@@ -43,9 +44,9 @@ const createRequest = async (req, res) => {
 
         // Get all active pharmacies
         const { data: pharmacies, error: pharmaciesError } = await req.supabase
-        .from("pharmacy")
-        .select("id")
-        .eq("status", "active");
+            .from("pharmacy")
+            .select("id")
+            .eq("status", "active");
 
         // Check if pharmacies were fetched successfully
         if (pharmaciesError) {
@@ -54,6 +55,7 @@ const createRequest = async (req, res) => {
 
             // Send the new request to each active pharmacy
             pharmacies.forEach((pharmacy) => {
+                console.log("Request sent to: ", "pharmacy_" + pharmacy.id);
                 req.io
                     .to(`pharmacy_${pharmacy.id}`)
                     .emit("new_request", data);
