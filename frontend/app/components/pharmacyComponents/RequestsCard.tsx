@@ -1,25 +1,27 @@
+'use client'
 import Status from "./requestCardComponents/Status"
 import Response from "./requestCardComponents/Response"
-
+import ResponseForm from "./ResponseForm"
 import view from "../../Icons/patient/viewall.svg"
 import calender from "../../Icons/patient/calender.svg"
 import Image from 'next/image'
+import { useState } from "react"
 type requestCardData = {
     name : string
     date_day : string 
     date_month : string 
     date_year : string
     status : boolean
-    accepted : number
-    rejected : number 
+    available : boolean
+    latest : boolean
 }
 export default function RequestsCard(data: requestCardData)
 {
-
+    const [respond, setRespond] = useState(data.latest);
     return<div className="bg-white w-full text-lg rounded-2xl **:text-right flex flex-col gap-2 justify-center p-3 border-2 border-grey-25">
+        <Status status={data.status} available={data.available} />
         <div className="flex flex-row flex-row-reverse justify-between items-center w-full">
             <h1 className="name flex flex-row flex-row-reverse gap-2 text-primary" lang="ar">{data.name}</h1>
-            <Status status={data.status} />
         </div>
         <p className="Date flex flex-row justify-baseline flex-row-reverse gap-2 text-grey" lang="ar"> 
             <Image src={calender} alt="date" />
@@ -27,17 +29,12 @@ export default function RequestsCard(data: requestCardData)
             <p className="month">{data.date_month}</p>
             <p className="year">{data.date_year}</p>
         </p>
-        <div className="flex flex-row flex-row-reverse justify-between items-center">
-            <div className="info">
-                <div className="flex flex-row flex-row-reverse justify-end  gap-2">
-                    <Response type="accepted" count={data.accepted} />
-                    <Response type="rejected" count={data.rejected}/>
-
-                </div>
-            </div>
-            <button className="view rounded-full bg-state-color-blue p-2 flex flex-row items-center justify-center cursor-pointer hover:scale-105 *:transition-all">
-                <Image src={view} alt="view" className="w-6" />
-            </button>
+        {respond
+        ?<ResponseForm setRespond={setRespond}/> 
+        :<div className="flex flex-row flex-row justify-end self-end w-full lg:w-1/4 gap-2">
+            <Response type="accept" setRespond={setRespond}/>
+            <Response type="reject" />
         </div>
+        }
     </div>
 }

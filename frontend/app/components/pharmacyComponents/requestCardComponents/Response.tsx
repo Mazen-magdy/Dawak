@@ -1,32 +1,33 @@
 import Image from "next/image"
 
-import acceptedIcon from "../../../Icons/patient/accepted.svg"
-import rejectedIcon from "../../../Icons/patient/rejected.svg"
-type ResponseProps = {
-    type: string,
-    count : number
-}   
+import acceptedIcon from "../../../Icons/pharmacy/accept.svg"
+import rejectedIcon from "../../../Icons/pharmacy/x.svg"
+import type { Dispatch, SetStateAction } from "react"
+type ResponseProps =
+    | { type: "accept"; setRespond: Dispatch<SetStateAction<boolean>> }
+    | { type: "reject" }
 
-function Accepted({count}:{ count : number}){
-    return<div className="px-4 p-2 rounded-xl text-center bg-state-color-green/[40%] text-accent-3">
-        <Image src={acceptedIcon} alt="accepted" />
-        <p>مقبولة: {count}</p>
+function Accepted({setRespond} : {setRespond: Dispatch<SetStateAction<boolean>>}){
+    return<div className=" px-4 p-2 rounded-xl text-center bg-accent-3 text-white"
+    onClick={() => setRespond(true)}
+    >
+        <Image src={acceptedIcon} alt="accepted" className="w-8" />
+        <p className="text-xl! font-bold">متوفر (إكمال الرد)</p>
     </div>
 }
 
-function Rejected({count} :{count : number}){
-    return<div className="px-4 p-2 rounded-xl text-center  bg-state-color-red text-error">
-        <Image src={rejectedIcon} alt="rejected" />
-        <p>مرفوضة: {count}</p>
+function Rejected(){
+    return<div className=" px-4 p-2 rounded-xl text-center  flex flex-row items-center justify-center bg-state-color-blue text-grey-dark text-error">
+        <Image src={rejectedIcon} alt="rejected" className="w-3" />
+        <p className="text-xl! font-bold">غير متاح </p>
 
     </div>
 
 }
 
-export default function Response({ type, count }: ResponseProps){
-    return<div className="*:flex *:flex-row-reverse *:flex-row *:items-center *:justify-center *:gap-3 *:hover:scale-105 *:transition-all">
-        {(type == "accepted") && <Accepted count={count} />}
-        {(type == "rejected") && <Rejected count={count} />}
-
+export default function Response(props: ResponseProps){
+    return<div className="*:flex *:flex-row-reverse *:flex-row *:items-center *:justify-center *:gap-3 *:hover:scale-105 *:transition-all flex-1">
+        {props.type === "accept" && <Accepted setRespond={props.setRespond} />}
+        {props.type === "reject" && <Rejected />}
     </div>
 }

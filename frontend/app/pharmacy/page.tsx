@@ -2,9 +2,10 @@ import { Suspense } from "react"
 
 import { getUserData } from "./getUserData"
 import Hook from "../components/pharmacyComponents/Hook"
-import Actions from "../components/pharmacyComponents/Actions"
+import Statistics from "../components/pharmacyComponents/Statistics"
 import LatestRequests from "../components/pharmacyComponents/LatestRequests"
 import Loader from "../components/Loader"
+import { connect } from "http2"
 
 export default function PatientHome(){
 
@@ -17,11 +18,11 @@ export default function PatientHome(){
 
 async function PharmacyContent() {
     const userData = await getUserData()
-
+    console.log(userData);
     return <div>
         <div className="p-5 py-24 flex flex-col gap-5 items-center *:w-full">
-            <Hook id={userData.id} name={userData.name}/>
-            <Actions />
+            <Hook id={userData.id} name={userData.name} address={userData.address} status={userData.status}/>
+            <Statistics />
             <LatestRequests />
         </div>
     </div>

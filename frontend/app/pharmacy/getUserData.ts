@@ -8,7 +8,8 @@ export type UserData = {
     email: string,
     phone: string,
     img: string,
-    address: string
+    address: string,
+    status : string
 }
 
 export const getUserData = cache(async (): Promise<UserData> => {
