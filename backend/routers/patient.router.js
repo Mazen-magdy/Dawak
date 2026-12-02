@@ -8,6 +8,9 @@ import authMiddleware from "../middlewares/authMiddleware.js";
 // Import authorization middleware to check the user's account type
 import authorizeAccountType from "../middlewares/authorizeAccountType.js";
 
+// Create a new medicine request
+import createRequest from "../Controllers/createRequest.js";
+
 const patientRouter = express.Router();
 
 // Apply authentication middleware to all patient routes
@@ -22,5 +25,8 @@ patientRouter.patch("/profile/password", updatePatientPassword);
 
 // Get patient profile
 patientRouter.get("/profile", getPatientProfile);
+
+// Create a new medicine request
+patientRouter.post("/requests", createRequest);
 
 export default patientRouter;
