@@ -21,6 +21,6 @@ pharmacyRouter.use(authorizeAccountType("pharmacy"));
 // pharmacyRouter.patch("pharmacy/profile/password", updatePatientPassword);
 
 // Get patient profile
-pharmacyRouter.get("pharmacy/profile", getPharmacyProfile);
+pharmacyRouter.get("/profile", getPharmacyProfile);
 
-export default getPharmacyProfile;
+export default pharmacyRouter;

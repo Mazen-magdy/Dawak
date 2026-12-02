@@ -139,6 +139,7 @@ const router = useRouter();
             })
             console.log(data);
             const res =  await data.json();
+            console.log(res);
             
             if(res.message == "Invalid login credentials" )
             {
@@ -153,7 +154,10 @@ const router = useRouter();
             {
 
                 setErrormsg("")
-                router.push('../patient')
+                if(res.user.identities[0].identity_data.account_type == "pharmacy")
+                    router.push('../pharmacy');
+                else
+                    router.push('../patient')
                 return
             }
             console.log(res);
