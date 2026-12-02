@@ -1,15 +1,20 @@
 import express from "express";
 import cors from "cors";
+import { createServer } from "http";
+import { Server } from "socket.io";
 import { createClient } from "@supabase/supabase-js";
 import "dotenv/config";
 
 import authRouter from "./routers/auth.router.js";
 import patientRouter from "./routers/patient.router.js";
+import pharmacyRouter from "./routers/pharmacy.router.js";
 import getUserData from "./Controllers/getUserData.js";
 import { signup, login } from "./Controllers/authController.js";
 
 const app = express();
 const port = 3001;
+
+const httpServer = createServer(app);
 
 // Supabase 
 const supabase = createClient(
@@ -22,6 +27,27 @@ const supabase = createClient(
     }
   }
 );
+
+
+// implement socket io
+const io = new Server(httpServer, {
+  cors: {
+    origin: [
+      "http://localhost:3000",
+      "https://dawak-pink.vercel.app",
+    ],
+    credentials: true,
+  },
+});
+
+
+io.on("connection", (socket) => {
+  console.log("Socket connected:", socket.id);
+
+  socket.on("disconnect", () => {
+    console.log("Socket disconnected:", socket.id);
+  });
+});
 
 // Make Supabase available to controllers through req.supabase
 app.use((req, res, next) => {
@@ -53,9 +79,16 @@ app.use("/patient", (req, res, next) => {
   next();
 });
 app.use("/patient", patientRouter);
+app.use("/pharmacy", pharmacyRouter);
 
 // Start server
-app.listen(port, () => {
+// app.listen(port, () => {
+//   console.log(`Server Is running on http://localhost:${port}`);
+// });
+
+
+// start socket server 
+httpServer.listen(port, () => {
   console.log(`Server Is running on http://localhost:${port}`);
 });
 
