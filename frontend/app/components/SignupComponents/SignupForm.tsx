@@ -29,7 +29,7 @@ type FormStateProps = {
     setFormData: React.Dispatch<React.SetStateAction<FormData>>;
 };
 
-function PasswordField({
+export function PasswordField({
     formData,
     setFormData,
     field,
@@ -60,14 +60,15 @@ function PasswordField({
                 }
                 type={showPassword ? "text" : "password"}
                 placeholder={placeholder}
-                className="h-full w-full px-10 text-right"
+                className="h-full w-full px-10 "
+                dir={(formData[field] == "")? "rtl" : "ltr" }
                 required
             />
             <button
                 type="button"
                 onClick={() => setShowPassword((isVisible) => !isVisible)}
                 aria-label={showPassword ? "Hide password" : "Show password"}
-                className="absolute inset-s-4 w-auto! border-0"
+                className="absolute inset-s-4 w-auto! border-0 cursor-pointer"
             >
                 <Image src={eyeIcon} alt="" aria-hidden="true" />
             </button>
@@ -76,7 +77,7 @@ function PasswordField({
     );
 }
 
-function InputField({
+export function InputField({
     formData,
     setFormData,
     field,
@@ -95,7 +96,8 @@ function InputField({
                 />
             )}
             <input 
-                className="w-full text-right px-10 h-full"
+                className="w-full  px-10 h-full"
+                dir={(formData[field] == "")? "rtl" : "ltr" }
                 name={field}
                 type={type}
                 value={formData[field]}

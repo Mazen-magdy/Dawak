@@ -96,7 +96,8 @@ export const pharmacySignup = async (req, res) => {
             longitude,
             email,
             phone,
-            password
+            password,
+            legal_docs
         } = req.body;
 
         // Validate required fields
@@ -107,11 +108,11 @@ export const pharmacySignup = async (req, res) => {
             !phone ||
             !address ||
             latitude == null ||
-            longitude == null
+            longitude == null || !legal_docs
         ) {
             return res.status(400).json({
                 success: false,
-                message: "Pharmacy name, address, latitude, longitude, email, password, and phone are required."
+                message: "Pharmacy name, address, latitude, longitude, email, password, legal_docs, and phone are required."
             });
         }
 
@@ -142,6 +143,7 @@ export const pharmacySignup = async (req, res) => {
                     latitude: lat,
                     longitude: lng,
                     phone: phone,
+                    legal_docs : legal_docs,
                     account_type: "pharmacy"
                 }
             }
