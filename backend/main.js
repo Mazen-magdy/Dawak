@@ -40,13 +40,43 @@ const io = new Server(httpServer, {
   },
 });
 
+// Import socket authentication middleware
+import socketAuthMiddleware from "./middlewares/socketAuthMiddleware.js";
+
+// Apply authentication to all socket connections
+io.use(socketAuthMiddleware);
 
 io.on("connection", (socket) => {
+
+    // Get the authenticated user's ID and account type
+    const userId = socket.user.id;
+    const accountType = socket.user.app_metadata.account_type;
+
+    // Create a private room for this user
+    const roomName = `${accountType}_${userId}`;
+
+    // Join the user's private room
+    socket.join(roomName);
+
+    console.log(`${accountType} connected:`, userId);
+
+    socket.on("disconnect", () => {
+        console.log(`${accountType} disconnected:`, userId);
+    });
+});
+
+/*io.on("connection", (socket) => {
   console.log("Socket connected:", socket.id);
 
   socket.on("disconnect", () => {
     console.log("Socket disconnected:", socket.id);
   });
+});*/
+
+// Make Socket.IO available to controllers through req.io
+app.use((req, res, next) => {
+  req.io = io;
+  next();
 });
 
 // Make Supabase available to controllers through req.supabase

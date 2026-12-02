@@ -156,6 +156,30 @@ export const pharmacySignup = async (req, res) => {
             });
         }
 
+            // Update the pharmacy account type in both metadata objects
+const { data: updatedUser, error: metadataError } =
+    await supabaseAuth.auth.admin.updateUserById(
+        data.user.id,
+        {
+            user_metadata: {
+                account_type: "pharmacy"
+            },
+            app_metadata: {
+                account_type: "pharmacy"
+            }
+        }
+    );
+
+        // Handle metadata update errors
+        if (metadataError) {
+            console.error("Metadata update error:", metadataError);
+
+            return res.status(500).json({
+                success: false,
+                message: "Failed to save account type."
+            });
+        }
+
         return res.status(201).json({
             success: true,
             message: "Pharmacy signup successful. Check your email for verification.",
