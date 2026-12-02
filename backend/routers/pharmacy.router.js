@@ -32,4 +32,4 @@ pharmacyRouter.patch("/profile/email", updatePharmacyEmail);
 // Get patient profile
 pharmacyRouter.get("pharmacy/profile", getPharmacyProfile);
 
-export default getPharmacyProfile;
+export default pharmacyRouter;
