@@ -29,6 +29,9 @@ pharmacyRouter.patch("/profile", updatePharmacyProfile);
 // Update pharmacy email
 pharmacyRouter.patch("/profile/email", updatePharmacyEmail);
 
+//Update pharmact password
+pharmacyRouter.patch("/profile/password", updatePharmacyPassword);
+
 // Get patient profile
 pharmacyRouter.get("pharmacy/profile", getPharmacyProfile);
 

@@ -6,6 +6,12 @@ import { z } from "zod";
 // Update pharmacy profile
 export const updatePharmacyProfile = async (req, res) => {
     try {
+
+        console.log("Request body:", req.body);
+        console.log("Request params:", req.params);
+        console.log("Request user:", req.user);
+
+
         const id = req.user.id;
         const profileData = req.body;
 

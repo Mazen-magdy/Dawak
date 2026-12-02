@@ -3,9 +3,7 @@ const getPharmacyProfile = async (req, res) => {
         /*// Get pharmacy ID from query parameters (temporary)
         const { id } = req.query;*/
 
-        console.log("Request body:", req.body);
-        console.log("Request params:", req.params);
-        console.log("Request user:", req.user);
+
 
         // Get the authenticated user's ID from the verified access token
         const id = req.user.id;
