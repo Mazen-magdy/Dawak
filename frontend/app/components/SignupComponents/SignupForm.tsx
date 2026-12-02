@@ -22,19 +22,26 @@ type FormData = {
     confirmPassword: string;
 };
 
-type FormField = keyof FormData;
-
-type FormStateProps = {
-    formData: FormData;
-    setFormData: React.Dispatch<React.SetStateAction<FormData>>;
+type FormStateProps<T> = {
+    formData: T;
+    setFormData: React.Dispatch<React.SetStateAction<T>>;
 };
 
-export function PasswordField({
+type StringField<T> = {
+    [K in keyof T]-?: T[K] extends string ? K : never;
+}[keyof T] & string;
+
+export function PasswordField<
+    T extends { password: string; confirmPassword: string },
+>({
     formData,
     setFormData,
     field,
     placeholder,
-}: FormStateProps & { field: "password" | "confirmPassword"; placeholder: string }) {
+}: FormStateProps<T> & {
+    field: "password" | "confirmPassword";
+    placeholder: string;
+}) {
     const [showPassword, setShowPassword] = useState(false);
     const password = formData[field];
 
@@ -77,14 +84,19 @@ export function PasswordField({
     );
 }
 
-export function InputField({
+export function InputField<T extends object, K extends StringField<T>>({
     formData,
     setFormData,
     field,
     type,
     placeholder,
     Icon,
-}: FormStateProps & { field: FormField; type: React.HTMLInputTypeAttribute; placeholder: string; Icon: string }) {
+}: FormStateProps<T> & {
+    field: K;
+    type: React.HTMLInputTypeAttribute;
+    placeholder: string;
+    Icon: string;
+}) {
     return(
         <div className="relative flex flex-row-reverse w-full items-center">
             {!formData[field] && (
@@ -100,7 +112,7 @@ export function InputField({
                 dir={(formData[field] == "")? "rtl" : "ltr" }
                 name={field}
                 type={type}
-                value={formData[field]}
+                value={String(formData[field])}
                 placeholder={placeholder}
                 onChange={(event) =>
                     setFormData((previous) => ({
