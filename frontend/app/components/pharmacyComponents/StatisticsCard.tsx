@@ -1,5 +1,3 @@
-import Image, { type ImageProps } from 'next/image'
-
 type ActionCardProps = {
     bg : string
     header: string

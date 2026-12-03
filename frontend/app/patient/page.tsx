@@ -5,12 +5,14 @@ import LatestRequests from "../components/patientComponents/LatestRequests"
 import Loader from "../components/Loader"
 import { getUserData } from "./getUserData"
 
+import { cookies } from "next/headers";
 async function PatientContent() {
-    const userData = await getUserData()
+    const userData = await getUserData();
+    const token = (await cookies()).get("access-token")?.value;
 
     return <div>
         <div className="p-5 py-24 flex flex-col gap-5 items-center *:w-full">
-            <Hook id={userData.id} name={userData.name}/>
+            <Hook userData={userData} token={token || ""}/>
             <Actions />
             <LatestRequests />
         </div>

@@ -1,10 +1,6 @@
-import Image from "next/image"
-
 import StatisticsCard from "./StatisticsCard"
 
-import scan from "../../Icons/patient/Overlay.svg"
-import reorder from "../../Icons/patient/Background.svg"
-import map from "../../Icons/patient/arrow.svg"
+import Image from "next/image"
 import statistics from "../../Icons/pharmacy/statistics.svg"
 
 export default function Actions()

@@ -2,7 +2,6 @@
 import Status from "./requestCardComponents/Status"
 import Response from "./requestCardComponents/Response"
 import ResponseForm from "./ResponseForm"
-import view from "../../Icons/patient/viewall.svg"
 import calender from "../../Icons/patient/calender.svg"
 import Image from 'next/image'
 import { useState } from "react"
@@ -14,6 +13,7 @@ type requestCardData = {
     status : boolean
     available : boolean
     latest : boolean
+    image? : string | null
 }
 export default function RequestsCard(data: requestCardData)
 {
@@ -29,6 +29,16 @@ export default function RequestsCard(data: requestCardData)
             <p className="month">{data.date_month}</p>
             <p className="year">{data.date_year}</p>
         </p>
+        {data.image && (
+            <a
+                className="self-end text-sm font-bold text-accent-3 underline underline-offset-2"
+                href={data.image}
+                rel="noreferrer"
+                target="_blank"
+            >
+                عرض صورة الروشتة
+            </a>
+        )}
         {respond
         ?<ResponseForm setRespond={setRespond}/> 
         :<div className="flex flex-row flex-row justify-end self-end w-full lg:w-1/4 gap-2">

@@ -1,16 +1,19 @@
 'use client'
 import CreateRequest from "./createRequest/CreateRequest";
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 
 type userData = {
     name : string,
     id : string
 }
 
-export default function Actions(userData : userData)
+
+export default function Actions({userData, token} : {userData: userData, token: string})
 {
     const [request, setRquest] = useState(false);
+    
+
     return<div className="flex flex-col gap-4" id="home">
     <h1 className="text-right text-primary" lang="ar"> 👋{userData.name} أهلاً</h1>
     <div className="!w-full gap-3 card  *:text-background *:text-right flex flex-col items-end bg-primary rounded-2xl p-3">
@@ -21,6 +24,6 @@ export default function Actions(userData : userData)
         onClick={(e) => setRquest((current) => (true))}
         >اطلب الآن</button>
     </div>
-    {request? <CreateRequest setRequest={setRquest} /> : ""}
+    {request? <CreateRequest setRequest={setRquest} token={token} /> : ""}
     </div>
 }

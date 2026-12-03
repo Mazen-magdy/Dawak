@@ -4,8 +4,10 @@ import Image from "next/image"
 
 import notification from "../../Icons/patient/notifications.svg"
 import menu from "../../Icons/patient/Menu.svg"
-import { Dispatch, SetStateAction, useState } from "react"
-import { METHODS } from "http"
+import profilePlaceholder from "../../Icons/patient/User.png"
+import { useRouter } from "next/navigation"
+import { useState } from "react"
+import type { Dispatch, SetStateAction } from "react"
 import { redirect } from "next/navigation"
 
 function LargeWindow()
@@ -50,11 +52,24 @@ export async function Signout(){
     redirect("/login")
 }
 
-export default function Nav({image} : {image:string})
+export default function Nav({ image }: { image?: string | null })
 {
+    const router = useRouter()
     const [hideState, setHideState] = useState(1);
+    const [failedImage, setFailedImage] = useState<string | null>(null)
+    const profileImage = image?.trim() && image !== failedImage ? image : profilePlaceholder
+
     return<div className="fixed z-10 text-white w-full text-xl py-2 px-5 flex flex-row flex-row-reverse min-[769px]:flex-row gap-20 items-center bg-primary ">
-        <Image src={image} alt="profile" className="size-14 shrink-1  rounded-full bg-white" onClick={()=> redirect('/patient/profile')} />
+        <Image
+            src={profileImage}
+            alt="profile"
+            className="size-14 shrink-1 cursor-pointer rounded-full bg-white"
+            height={56}
+            onClick={() => router.push('/patient/profile')}
+            onError={() => setFailedImage(image ?? null)}
+            unoptimized
+            width={56}
+        />
         <div className="w-full">
             <div className="min-[769px]:hidden">
                 <SmallWindow setter={setHideState} state={hideState} />

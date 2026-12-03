@@ -1,11 +1,12 @@
 import { Suspense } from "react"
+import { cookies } from "next/headers"
+import { redirect } from "next/navigation"
 
 import { getUserData } from "./getUserData"
 import Hook from "../components/pharmacyComponents/Hook"
 import Statistics from "../components/pharmacyComponents/Statistics"
 import LatestRequests from "../components/pharmacyComponents/LatestRequests"
 import Loader from "../components/Loader"
-import { connect } from "http2"
 
 export default function PatientHome(){
 
@@ -18,12 +19,16 @@ export default function PatientHome(){
 
 async function PharmacyContent() {
     const userData = await getUserData()
-    console.log(userData);
+    const accessToken = (await cookies()).get("access-token")?.value
+    if (!accessToken) {
+        redirect("/login")
+    }
+
     return <div>
         <div className="p-5 py-24 flex flex-col gap-5 items-center *:w-full">
             <Hook id={userData.id} name={userData.name} address={userData.address} status={userData.status}/>
             <Statistics />
-            <LatestRequests />
+            <LatestRequests accessToken={accessToken} />
         </div>
     </div>
 }

@@ -1,6 +1,5 @@
 import Image from "next/image"
 
-import completeIcon from "../../../Icons/patient/complete.svg"
 import expired from "../../../Icons/pharmacy/expired.svg"
 function Active(){
     return <div className="flex flex-row flex-row-reverse gap-3 items-center justify-center bg-state-color-green/[40%] border-2 border-grey-25 p-1 px-5 rounded-[30px]">
