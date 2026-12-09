@@ -35,11 +35,11 @@ const socketAuthMiddleware = async (socket, next) => {
         }
 
         // Get the user's account type
-        const accountType = data.user.app_metadata?.account_type;
+        const accountType = data.user.user_metadata?.account_type;
 
         // Allow only patients and pharmacies
         if (accountType !== "patient" && accountType !== "pharmacy") {
-            return next(new Error("Invalid account type."));
+            return next(new Error("Invalid account type. " + accountType + " type found"));
         }
 
         // Store the authenticated user data in the socket

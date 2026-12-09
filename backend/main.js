@@ -8,6 +8,7 @@ import "dotenv/config";
 import authRouter from "./routers/auth.router.js";
 import patientRouter from "./routers/patient.router.js";
 import pharmacyRouter from "./routers/pharmacy.router.js";
+import requestRouter from "./routers/requests.router.js";
 import getUserData from "./Controllers/getUserData.js";
 import { signup, login } from "./Controllers/authController.js";
 
@@ -48,21 +49,21 @@ io.use(socketAuthMiddleware);
 
 io.on("connection", (socket) => {
 
-    // Get the authenticated user's ID and account type
-    const userId = socket.user.id;
-    const accountType = socket.user.app_metadata.account_type;
+  // Get the authenticated user's ID and account type
+  const userId = socket.user.id;
+  const accountType = socket.user.user_metadata.account_type;
 
-    // Create a private room for this user
-    const roomName = `${accountType}_${userId}`;
+  // Create a private room for this user
+  const roomName = `${accountType}_${userId}`;
 
-    // Join the user's private room
-    socket.join(roomName);
+  // Join the user's private room
+  socket.join(roomName);
 
-    console.log(`${accountType} connected:`, userId);
+  console.log(`${accountType} connected:`, userId, ", room: ", roomName);
 
-    socket.on("disconnect", () => {
-        console.log(`${accountType} disconnected:`, userId);
-    });
+  socket.on("disconnect", () => {
+    console.log(`${accountType} disconnected:`, userId);
+  });
 });
 
 /*io.on("connection", (socket) => {
@@ -110,6 +111,7 @@ app.use("/patient", (req, res, next) => {
 });
 app.use("/patient", patientRouter);
 app.use("/pharmacy", pharmacyRouter);
+app.use("/requests", requestRouter);
 
 // Start server
 // app.listen(port, () => {

@@ -1,6 +1,6 @@
 
 // Middleware factory to authorize users based on their account type
-const authorizeAccountType = (allowedAccountType) => {
+const authorizeAccountType = (...allowedAccountTypes) => {
 
     // Return an Express middleware function
     return (req, res, next) => {
@@ -14,21 +14,21 @@ const authorizeAccountType = (allowedAccountType) => {
         }
 
         // Get the authenticated user's account type from Supabase metadata
-        const accountType = req.user.user_metadata.account_type;
+        const accountType = req.user.user_metadata?.account_type;
 
-        // Check if the user's account type matches the allowed account type
-        if (accountType !== allowedAccountType) {
+        // Check if the user's account type is allowed
+        if (!allowedAccountTypes.includes(accountType)) {
             return res.status(403).json({
                 success: false,
                 message: "You are not authorized to access this resource."
             });
         }
 
-        // Allow the authorized user to continue to the next middleware or controller
+        // Allow the authorized user to continue
         next();
     };
 
 };
 
-// Export the middleware to use it in routers
+// Export the middleware
 export default authorizeAccountType;
