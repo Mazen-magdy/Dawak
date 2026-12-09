@@ -21,10 +21,10 @@ export const updatePatientProfile = async (req, res) => {
                 message: "Invalid authenticated user."
             });
         }
-
+        console.log(profileData)
         // Validate incoming profile data using Zod
         const result = updatePatientProfileSchema.safeParse(profileData);
-
+        console.log("parsed, ", result);
         // Return validation errors if the data is invalid
         if (!result.success) {
             return res.status(400).json({
@@ -111,7 +111,8 @@ export const updatePatientEmail = async (req, res) => {
                 email: email,
                 email_confirm: true
             });
-
+        console.log(authData)
+        console.log(authError)
         if (authError) {
             return res.status(400).json({
                 success: false,

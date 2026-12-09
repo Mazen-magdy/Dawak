@@ -1,11 +1,11 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useContext } from 'react'
 import { io } from 'socket.io-client'
 
 import RequestsCard from './RequestsCard'
 import RequestsHeader from './RequestsHeader'
-
+import {useConnectionContext} from "../../pharmacy/context";
 type IncomingRequest = {
     id: string
     name?: string | null
@@ -17,7 +17,7 @@ type LatestRequestsProps = {
     accessToken: string
 }
 
-type ConnectionState = 'connecting' | 'connected' | 'disconnected' | 'error'
+export type ConnectionState = 'connecting' | 'connected' | 'disconnected' | 'error'
 
 function isIncomingRequest(payload: unknown): payload is IncomingRequest {
     if (typeof payload !== 'object' || payload === null) {
@@ -46,10 +46,10 @@ function getDateParts(value: string) {
 export default function LatestRequests({ accessToken }: LatestRequestsProps) {
     const serverUrl = process.env.NEXT_PUBLIC_API_URL
     const [incomingRequests, setIncomingRequests] = useState<IncomingRequest[]>([])
-    const [connectionState, setConnectionState] = useState<ConnectionState>(
-        serverUrl ? 'connecting' : 'error',
-    )
-
+    // const [connectionState, setConnectionState] = useState<ConnectionState>(
+    //     serverUrl ? 'connecting' : 'error',
+    // )
+    const {connectionState, setConnectionState} = useConnectionContext();
     useEffect(() => {
         if (!serverUrl) {
             console.error('NEXT_PUBLIC_API_URL is not configured; pharmacy socket cannot connect.')

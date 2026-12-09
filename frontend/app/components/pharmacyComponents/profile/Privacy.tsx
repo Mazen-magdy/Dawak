@@ -1,50 +1,71 @@
-'use client'
+"use client";
 
-import Image from "next/image"
-import { useRouter } from "next/navigation"
+import Image from "next/image";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import email from "../../../Icons/signupIcons/email_svgrepo.com.svg";
+import lock from "../../../Icons/signupIcons/vectorlock.svg";
+import arrow from "../../../Icons/patient/viewall.svg";
+import logout from "../../../Icons/patient/log out.svg";
+import EditEmail from "./EditEmail";
+import EditPassword from "./EditPassword";
 
-import email from "../../../Icons/signupIcons/email_svgrepo.com.svg"
-import lock from "../../../Icons/signupIcons/vectorlock.svg"
-import arrow from "../../../Icons/patient/viewall.svg"
-import logout from "../../../Icons/patient/log out.svg"
-
-export default function Privacy(){
-    const router = useRouter()
+export default function Privacy() {
+    const router = useRouter();
+    const [activeDialog, setActiveDialog] = useState<"email" | "password" | null>(
+        null,
+    );
 
     async function signOut() {
-        const response = await fetch("/api/auth/signout", { method: "POST" })
-        if (!response.ok) {
-            throw new Error("Failed to sign out.")
-        }
-        router.replace("/login")
-        router.refresh()
+        const response = await fetch("/api/auth/signout", { method: "POST" });
+        if (!response.ok) throw new Error("Failed to sign out.");
+        router.replace("/login");
+        router.refresh();
     }
 
-    return<div className=' flex text-right flex-col gap-4 justify-center items-center w-full'>
-        <h1 className='w-full text-right'>الأمان والخصوصية:</h1>
-        <div className='flex flex-col  w-full gap-4 bg-white p-4  rounded-xl'>
-            <div className='border-b-2 border-b-stroke pb-3 flex flex-row  gap-4 flex-row-reverse justify-between w-full hover:opacity-70 transition-all cursor-pointer'>
-                <div className=" flex flex-row flex-row-reverse items-center gap-4">
-                    <Image src={email} alt="email" />
-                    <p className="text-xl!">تعديل البريد الاكتروني</p>
+    return (
+        <>
+            {activeDialog === "email" && (
+                <EditEmail onClose={() => setActiveDialog(null)} />
+            )}
+            {activeDialog === "password" && (
+                <EditPassword onClose={() => setActiveDialog(null)} />
+            )}
+            <div className="flex w-full flex-col items-center justify-center gap-4 text-right">
+                <h1 className="w-full text-right">الأمان والخصوصية:</h1>
+                <div className="flex w-full flex-col gap-4 rounded-xl bg-white p-4">
+                    <button
+                        className="flex w-full flex-row-reverse justify-between gap-4 border-b-2 border-b-stroke pb-3 text-right transition hover:opacity-70"
+                        onClick={() => setActiveDialog("email")}
+                        type="button"
+                    >
+                        <span className="flex flex-row-reverse items-center gap-4">
+                            <Image src={email} alt="" aria-hidden="true" />
+                            <span className="text-xl">تعديل البريد الإلكتروني</span>
+                        </span>
+                        <Image src={arrow} alt="" aria-hidden="true" />
+                    </button>
+                    <button
+                        className="flex w-full flex-row-reverse justify-between gap-4 text-right transition hover:opacity-70"
+                        onClick={() => setActiveDialog("password")}
+                        type="button"
+                    >
+                        <span className="flex flex-row-reverse items-center gap-4">
+                            <Image src={lock} alt="" aria-hidden="true" />
+                            <span className="text-xl">تعديل كلمة المرور</span>
+                        </span>
+                        <Image src={arrow} alt="" aria-hidden="true" />
+                    </button>
                 </div>
-                <button>
-                    <Image src={arrow} alt="arrow" />
+                <button
+                    className="flex w-full flex-row-reverse items-center justify-start gap-4 rounded-xl bg-white p-4 text-error transition hover:opacity-70"
+                    onClick={signOut}
+                    type="button"
+                >
+                    <Image src={logout} alt="" aria-hidden="true" />
+                    <span className="text-xl">تسجيل الخروج</span>
                 </button>
             </div>
-            <div className='flex flex-row  gap-4 flex-row-reverse justify-between w-full hover:opacity-70 transition-all cursor-pointer'>
-                <div className="flex flex-row flex-row-reverse items-center gap-4">
-                    <Image src={lock} alt="email" />
-                    <p className="text-xl!">تعديل كلمة المرور</p>
-                </div>
-                <button>
-                    <Image src={arrow} alt="arrow" />
-                </button>
-            </div>
-        </div>
-        <div className="rounded-xl flex flex-row text-error p-4 bg-white w-full justify-baseline gap-4 flex-row-reverse cursor-pointer hover:opacity-70 transition-all" onClick={signOut}>
-            <Image src={logout} alt="logout" />
-            <p className="text-xl!" >تسجيل الخروج</p>
-        </div>
-    </div>
+        </>
+    );
 }

@@ -7,10 +7,17 @@ export type UserData = {
     name: string,
     email: string,
     phone: string,
-    img: string,
+    img: string | null,
+    image?: string | null,
     address: string,
+    latitude?: number | null,
+    longitude?: number | null,
     status : string
 }
+
+type PharmacyProfileResponse = Omit<UserData, "img"> & {
+    img?: string | null;
+};
 
 export const getUserData = cache(async (): Promise<UserData> => {
     const url = process.env.NEXT_PUBLIC_API_URL
@@ -28,8 +35,12 @@ export const getUserData = cache(async (): Promise<UserData> => {
             Authorization: `Bearer ${token}`,
         },
         cache: "no-store",
+    }).catch((err) =>{
     })
-
+    if(!res)
+    {
+        redirect("/serverCrash");
+    }
     if (res.status === 401) {
         redirect("/login")
     }
@@ -37,6 +48,9 @@ export const getUserData = cache(async (): Promise<UserData> => {
         throw new Error(`Failed to load pharmacy profile (HTTP ${res.status})`)
     }
 
-    const body: { data: UserData } = await res.json()
-    return body.data
+    const body: { data: PharmacyProfileResponse } = await res.json()
+    return {
+        ...body.data,
+        img: body.data.image ?? body.data.img ?? null,
+    }
 })

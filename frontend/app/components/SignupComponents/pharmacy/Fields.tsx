@@ -1,4 +1,5 @@
 import { FormStateProps } from "./SignupFormPharmacy";
+import type { Dispatch, SetStateAction } from "react";
 import { useState } from "react";
 import dynamic from "next/dynamic";
 import Image from "next/image";
@@ -63,11 +64,22 @@ export function AddressField({
     );
 }
 
-export function MapField({
+type LocationFields = {
+    address : string;
+    latitude : string;
+    longitude : string;
+}
+type MapFieldProps<T extends LocationFields> = {
+    formData : T;
+    setFormData : Dispatch<SetStateAction<T>>;
+    placeholder : string;
+}
+
+export function MapField<T extends LocationFields>({
     formData,
     setFormData,
     placeholder,
-} : FormStateProps & {placeholder : string}){
+} : MapFieldProps<T>){
     const [isMapOpen, setIsMapOpen] = useState(false);
     const initialPosition = formData.latitude && formData.longitude
         ? {

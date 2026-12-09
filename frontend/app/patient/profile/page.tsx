@@ -8,8 +8,9 @@ import Privacy from "../../components/patientComponents/profile/Privacy"
 
 async function Profile(){
     const userData = await getUserData()
+    console.log(userData)
     return<div className='flex !flex-col justify-center gap-4 py-24 px-8 w-full text-primary text-xl'>
-        <ProfileHead name={userData.name} img={userData.img} />
+        <ProfileHead name={userData.name} img={userData.img} phone={userData.phone} address={userData.address} />
         <PersonalInfo email={userData.email} phone={userData.phone} address={userData.address} />
         <Privacy />
     </div>

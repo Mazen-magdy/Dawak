@@ -1,5 +1,4 @@
-import { Profiler, Suspense } from 'react'
-import Image from 'next/image'
+import { Suspense } from 'react'
 import {getUserData} from '../getUserData'
 import Loader from '@/app/components/Loader'
 import ProfileHead from "../../components/pharmacyComponents/profile/ProfileHead"
@@ -9,7 +8,7 @@ import Privacy from "../../components/pharmacyComponents/profile/Privacy"
 async function Profile(){
     const userData = await getUserData()
     return<div className='flex !flex-col justify-center gap-4 py-18 w-full text-primary text-xl'>
-        <ProfileHead name={userData.name} img={userData.img} />
+        <ProfileHead profileData={userData} />
         <div className="flex w-full flex-col gap-4 px-8">
             <PersonalInfo email={userData.email} phone={userData.phone} address={userData.address} />
             <Privacy />

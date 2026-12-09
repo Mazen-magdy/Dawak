@@ -15,6 +15,21 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  images: {
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "mmdufssxglpvtoqiokpj.supabase.co",
+        port: "",
+        pathname: "/storage/v1/object/public/**",
+      },
+      {
+        protocol: "https",
+        hostname: "scontent.fcai19-11.fna.fbcdn.net",
+        pathname: "/**",
+      },
+    ],
+  },
 };
 
 export default nextConfig;

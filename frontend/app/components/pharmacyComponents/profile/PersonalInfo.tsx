@@ -2,7 +2,7 @@ import Image from 'next/image'
 import email from "../../../Icons/signupIcons/email_svgrepo.com.svg"
 import phone from "../../../Icons/signupIcons/VectorPhone.svg"
 import location from "../../../Icons/patient/location-gray.svg"
-import { UserData } from '@/app/patient/getUserData'
+import type { UserData } from '@/app/pharmacy/getUserData'
 
 type PersonalInfoData = Pick<UserData, "email" | "phone" | "address">
 export default function PersonalInfo(data : PersonalInfoData){

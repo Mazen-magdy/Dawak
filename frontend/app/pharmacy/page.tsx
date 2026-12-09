@@ -7,14 +7,14 @@ import Hook from "../components/pharmacyComponents/Hook"
 import Statistics from "../components/pharmacyComponents/Statistics"
 import LatestRequests from "../components/pharmacyComponents/LatestRequests"
 import Loader from "../components/Loader"
-
+import {ConnectionContextProvider} from "./context"
 export default function PatientHome(){
 
-    return<>
+    return<ConnectionContextProvider>
         <Suspense fallback={<Loader width="w-[100vw]" height="h-[100vh]" theme="light" />}>
             <PharmacyContent />
         </Suspense>
-    </>
+    </ConnectionContextProvider>
 }
 
 async function PharmacyContent() {
