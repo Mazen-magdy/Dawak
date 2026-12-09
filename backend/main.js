@@ -5,6 +5,8 @@ import { Server } from "socket.io";
 import { createClient } from "@supabase/supabase-js";
 import "dotenv/config";
 
+
+
 import authRouter from "./routers/auth.router.js";
 import patientRouter from "./routers/patient.router.js";
 import pharmacyRouter from "./routers/pharmacy.router.js";
