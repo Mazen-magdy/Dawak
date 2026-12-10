@@ -2,6 +2,8 @@
 
 import { useRef, useState } from 'react'
 import type { ChangeEvent, Dispatch, FormEvent, SetStateAction } from 'react'
+import { usePatientRequests } from '@/app/patient/context'
+import { createPatientRequest } from './requestService'
 
 type CreateRequestData = {
     name: string
@@ -13,7 +15,7 @@ type CreateRequestProps = {
 }
 
 export default function CreateRequest({ setRequest, token }: CreateRequestProps & { token: string }) {
-    const server = process.env.NEXT_PUBLIC_API_URL
+    const { setRequests } = usePatientRequests()
 
     const [requestData, setRequestData] = useState<CreateRequestData>({
         name: '',
@@ -34,36 +36,26 @@ export default function CreateRequest({ setRequest, token }: CreateRequestProps 
         event.preventDefault()
         const name = requestData.name.trim()
 
-        if (!name) {
-            setSubmitError('اكتب اسم الدواء لإرسال الطلب بصورة صحيحة.')
+        if (!name && !requestData.image) {
+            setSubmitError('اكتب اسم الدواء أو أرفق صورة الروشتة.')
             return
         }
-        if (requestData.image) {
-            setSubmitError('رفع صورة الروشتة غير متاح بعد. أزل الصورة وأرسل اسم الدواء فقط.')
-            return
-        }
-        if (!server) {
-            setSubmitError('تعذر الاتصال بالخادم. حاول مرة أخرى لاحقًا.')
+        if (!token) {
+            setSubmitError('يجب تسجيل الدخول لإرسال الطلب.')
             return
         }
 
         setIsSubmitting(true)
         setSubmitError('')
         try {
-            const response = await fetch(`${server}/patient/requests`, {
-                method: 'POST',
-                headers: {
-                    Authorization: `Bearer ${token}`,
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({ name }),
+            const createdRequest = await createPatientRequest({
+                name,
+                image: requestData.image,
             })
-            const result = await response.json()
-
-            if (!response.ok) {
-                throw new Error(result.message || 'تعذر إرسال الطلب.')
-            }
-
+            setRequests((current) => [
+                createdRequest,
+                ...current.filter((request) => request.id !== createdRequest.id),
+            ])
             setRequest(false)
         } catch (error) {
             setSubmitError(error instanceof Error ? error.message : 'تعذر إرسال الطلب.')
@@ -149,10 +141,10 @@ export default function CreateRequest({ setRequest, token }: CreateRequestProps 
                                 {requestData.image ? 'تم اختيار الصورة' : 'اضغط لاختيار صورة الروشتة'}
                             </span>
                             <span className="max-w-full truncate text-sm text-grey-dark">
-                                {requestData.image?.name ?? 'يمكنك إرفاق صورة بصيغة JPG أو PNG'}
+                                {requestData.image?.name ?? 'يمكنك إرفاق صورة بصيغة JPG أو PNG أو WebP حتى 10 ميجابايت'}
                             </span>
                             <input
-                                accept="image/*"
+                                accept="image/jpeg,image/png,image/webp"
                                 className="sr-only"
                                 id="prescription-image"
                                 onChange={handleImageChange}

@@ -362,3 +362,84 @@ export const getPatientRequests = async (req, res) => {
         });
     }
 };
+
+/**
+ * Get pending requests that have not already received a response from this pharmacy.
+ */
+export const getPharmacyRequests = async (req, res) => {
+    try {
+        const pharmacyId = req.user.id;
+        const page = Math.max(1, parseInt(req.query.page, 10) || 1);
+        const limit = Math.min(
+            50,
+            Math.max(1, parseInt(req.query.limit, 10) || 10)
+        );
+        const from = (page - 1) * limit;
+        const to = from + limit - 1;
+
+        const {
+            data: pharmacyResponses,
+            error: responsesError
+        } = await req.supabase
+            .from("response")
+            .select("request_id")
+            .eq("pharmacy_id", pharmacyId);
+
+        if (responsesError) {
+            throw responsesError;
+        }
+
+        const respondedRequestIds = [
+            ...new Set(
+                (pharmacyResponses || [])
+                    .map(response => Number(response.request_id))
+                    .filter(Number.isSafeInteger)
+            )
+        ];
+
+        let requestsQuery = req.supabase
+            .from("request")
+            .select("id, created_at, name, image, status", { count: "exact" })
+            .eq("status", "pending")
+            .order("created_at", { ascending: false });
+
+        if (respondedRequestIds.length > 0) {
+            requestsQuery = requestsQuery.not(
+                "id",
+                "in",
+                `(${respondedRequestIds.join(",")})`
+            );
+        }
+
+        const {
+            data: requests,
+            error: requestsError,
+            count
+        } = await requestsQuery.range(from, to);
+
+        if (requestsError) {
+            throw requestsError;
+        }
+
+        const total = count ?? 0;
+        return res.status(200).json({
+            success: true,
+            message: "Pharmacy requests retrieved successfully.",
+            requests: requests || [],
+            pagination: {
+                page,
+                limit,
+                total,
+                totalPages: Math.ceil(total / limit),
+                hasNextPage: to + 1 < total,
+                hasPreviousPage: page > 1
+            }
+        });
+    } catch (error) {
+        console.error("Get pharmacy requests error:", error);
+        return res.status(500).json({
+            success: false,
+            message: "Failed to retrieve pharmacy requests."
+        });
+    }
+};

@@ -1,13 +1,15 @@
 'use client'
 
-import { useEffect, useState, useContext } from 'react'
+import { useCallback, useEffect, useState } from 'react'
+import { toast } from 'react-toastify'
 import { io } from 'socket.io-client'
 
 import RequestsCard from './RequestsCard'
 import RequestsHeader from './RequestsHeader'
-import {useConnectionContext} from "../../pharmacy/context";
+import { useConnectionContext } from '../../pharmacy/context'
+
 type IncomingRequest = {
-    id: string
+    id: string | number
     name?: string | null
     image?: string | null
     created_at: string
@@ -15,6 +17,14 @@ type IncomingRequest = {
 
 type LatestRequestsProps = {
     accessToken: string
+}
+
+type RequestsResponse = {
+    status: boolean
+    message?: string
+    result?: {
+        requests: IncomingRequest[]
+    }
 }
 
 export type ConnectionState = 'connecting' | 'connected' | 'disconnected' | 'error'
@@ -26,12 +36,25 @@ function isIncomingRequest(payload: unknown): payload is IncomingRequest {
 
     return (
         'id' in payload &&
-        typeof payload.id === 'string' &&
+        (typeof payload.id === 'string' ||
+            (typeof payload.id === 'number' && Number.isFinite(payload.id))) &&
         'created_at' in payload &&
         typeof payload.created_at === 'string' &&
         (!('name' in payload) || payload.name === null || typeof payload.name === 'string') &&
         (!('image' in payload) || payload.image === null || typeof payload.image === 'string')
     )
+}
+
+function mergeRequests(incoming: IncomingRequest[], current: IncomingRequest[]): IncomingRequest[] {
+    const seenIds = new Set<string>()
+    return [...incoming, ...current].filter((request) => {
+        const id = String(request.id)
+        if (seenIds.has(id)) {
+            return false
+        }
+        seenIds.add(id)
+        return true
+    })
 }
 
 function getDateParts(value: string) {
@@ -46,14 +69,51 @@ function getDateParts(value: string) {
 export default function LatestRequests({ accessToken }: LatestRequestsProps) {
     const serverUrl = process.env.NEXT_PUBLIC_API_URL
     const [incomingRequests, setIncomingRequests] = useState<IncomingRequest[]>([])
-    // const [connectionState, setConnectionState] = useState<ConnectionState>(
-    //     serverUrl ? 'connecting' : 'error',
-    // )
-    const {connectionState, setConnectionState} = useConnectionContext();
+    const [isLoading, setIsLoading] = useState(true)
+    const [error, setError] = useState('')
+    const [refreshKey, setRefreshKey] = useState(0)
+    const { connectionState, setConnectionState } = useConnectionContext()
+
     useEffect(() => {
+        const controller = new AbortController()
+        const seenRequestIds = new Set<string>()
+
+        async function loadRequests() {
+            setIsLoading(true)
+            setError('')
+            try {
+                const response = await fetch('/api/pharmacy/getRequests?page=1&limit=10', {
+                    cache: 'no-store',
+                    signal: controller.signal,
+                })
+                const result = await response.json() as RequestsResponse
+
+                if (!response.ok || !result.status || !result.result) {
+                    throw new Error(result.message || 'تعذر تحميل الطلبات.')
+                }
+
+                const requests = result.result.requests.filter((request) =>
+                    isIncomingRequest(request) && !Number.isNaN(Date.parse(request.created_at)),
+                )
+                requests.forEach((request) => seenRequestIds.add(String(request.id)))
+                setIncomingRequests((current) => mergeRequests(requests, current))
+            } catch (loadError) {
+                if (!controller.signal.aborted) {
+                    setError(loadError instanceof Error ? loadError.message : 'تعذر تحميل الطلبات.')
+                }
+            } finally {
+                if (!controller.signal.aborted) {
+                    setIsLoading(false)
+                }
+            }
+        }
+
+        void loadRequests()
+
         if (!serverUrl) {
             console.error('NEXT_PUBLIC_API_URL is not configured; pharmacy socket cannot connect.')
-            return
+            setConnectionState('error')
+            return () => controller.abort()
         }
 
         const socket = io(serverUrl, {
@@ -62,31 +122,39 @@ export default function LatestRequests({ accessToken }: LatestRequestsProps) {
         })
 
         const handleNewRequest = (payload: unknown) => {
-            console.log("new Request", payload);
             if (!isIncomingRequest(payload) || Number.isNaN(Date.parse(payload.created_at))) {
                 console.error('Received an invalid new_request socket payload.')
                 return
             }
-            setIncomingRequests((current) =>
-                current.some((request) => request.id === payload.id)
-                    ? current
-                    : [payload, ...current],
-            )
+
+            const requestId = String(payload.id)
+            if (seenRequestIds.has(requestId)) {
+                return
+            }
+
+            seenRequestIds.add(requestId)
+            setIncomingRequests((current) => mergeRequests([payload], current))
+            toast.info(`طلب جديد: ${payload.name?.trim() || 'طلب بصورة روشتة'}`)
         }
 
         socket.on('connect', () => setConnectionState('connected'))
         socket.on('disconnect', () => setConnectionState('disconnected'))
-        socket.on('connect_error', (error) => {
-            console.error(`Pharmacy socket connection failed: ${error.message}`)
+        socket.on('connect_error', (connectError) => {
+            console.error(`Pharmacy socket connection failed: ${connectError.message}`)
             setConnectionState('error')
         })
         socket.on('new_request', handleNewRequest)
 
         return () => {
+            controller.abort()
             socket.off('new_request', handleNewRequest)
             socket.disconnect()
         }
-    }, [accessToken, serverUrl])
+    }, [accessToken, refreshKey, serverUrl, setConnectionState])
+
+    const retryLoadingRequests = useCallback(() => {
+        setRefreshKey((current) => current + 1)
+    }, [])
 
     const connectionLabel = {
         connecting: 'جاري الاتصال',
@@ -110,10 +178,28 @@ export default function LatestRequests({ accessToken }: LatestRequestsProps) {
                 {connectionLabel}
             </div>
 
-            {incomingRequests.map((request, index) => {
+            {isLoading && (
+                <p aria-live="polite" className="py-6 text-center text-grey" dir="rtl">
+                    جاري تحميل الطلبات...
+                </p>
+            )}
+            {error && (
+                <div aria-live="polite" className="flex flex-col items-center gap-3 py-6 text-center" dir="rtl" role="alert">
+                    <p className="text-error">{error}</p>
+                    <button
+                        className="rounded-xl bg-primary px-5 py-3 font-bold text-white"
+                        onClick={retryLoadingRequests}
+                        type="button"
+                    >
+                        إعادة المحاولة
+                    </button>
+                </div>
+            )}
+            {!isLoading && !error && incomingRequests.map((request, index) => {
                 const date = getDateParts(request.created_at)
                 return (
                     <RequestsCard
+                        request_id={request.id}
                         key={request.id}
                         name={request.name?.trim() || 'طلب بصورة روشتة'}
                         date_day={date.day}
@@ -126,12 +212,11 @@ export default function LatestRequests({ accessToken }: LatestRequestsProps) {
                     />
                 )
             })}
-
-            <RequestsCard name="بنادول" date_day="21" date_month="November" date_year="2026" status={false} available={false} latest={incomingRequests.length === 0} />
-            <RequestsCard name="بنادول" date_day="21" date_month="November" date_year="2026" status={true} available={true} latest={false} />
-            <RequestsCard name="بنادول" date_day="21" date_month="November" date_year="2026" status={true} available={true} latest={false} />
-            <RequestsCard name="بنادول" date_day="21" date_month="November" date_year="2026" status={true} available={true} latest={false} />
-            <RequestsCard name="بنادول" date_day="21" date_month="November" date_year="2026" status={true} available={true} latest={false} />
+            {!isLoading && !error && incomingRequests.length === 0 && (
+                <p className="py-6 text-center text-grey" dir="rtl">
+                    لا توجد طلبات متاحة حاليًا.
+                </p>
+            )}
         </div>
     )
 }

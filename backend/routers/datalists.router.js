@@ -3,7 +3,8 @@ import express from "express";
 
 import {
     getPharmacies,
-    getPatientRequests
+    getPatientRequests,
+    getPharmacyRequests
 } from "../Controllers/dataListsController.js";
 
 
@@ -28,6 +29,13 @@ dataListsRouter.get(
     "/requests",
     authorizeAccountType("patient"),
     getPatientRequests
+);
+
+// Get pending requests available to a pharmacy
+dataListsRouter.get(
+    "/pharmacy-requests",
+    authorizeAccountType("pharmacy"),
+    getPharmacyRequests
 );
 
 export default dataListsRouter;

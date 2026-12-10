@@ -3,7 +3,7 @@ import { z } from "zod";
 export const createResponseSchema = z.object({
     request_id: z.number().int().positive(),
 
-    price: z.number().int().nonnegative(),
+    price: z.number().nonnegative(),
 
     amount: z.number().int().positive(),
 

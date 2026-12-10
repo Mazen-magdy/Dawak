@@ -1,10 +1,13 @@
-import Status from "./requestCardComponents/Status"
-import Response from "./requestCardComponents/Response"
+import Status from "../requestCardComponents/Status"
+import Response from "../requestCardComponents/Response"
 
-import view from "../../Icons/patient/viewall.svg"
-import calender from "../../Icons/patient/calender.svg"
+import view from "../../../Icons/patient/viewall.svg"
+import calender from "../../../Icons/patient/calender.svg"
 import Image from 'next/image'
+
+import { redirect } from 'next/navigation';
 type requestCardData = {
+    id : string
     name : string
     date_day : string 
     date_month : string 
@@ -15,18 +18,22 @@ type requestCardData = {
 }
 export default function RequestsCard(data: requestCardData)
 {
-
-    return<div className="bg-white w-full text-lg rounded-2xl **:text-right flex flex-col gap-2 justify-center p-3 border-2 border-grey-25">
+    
+    return<div 
+    id={data.id}
+    className="bg-white w-full text-lg rounded-2xl **:text-right flex flex-col gap-2 justify-center p-3 border-2 border-grey-25"
+    onClick={(e)=> redirect(`/patient/request${e.currentTarget.id}`)}
+    >
         <div className="flex flex-row flex-row-reverse justify-between items-center w-full">
             <h1 className="name flex flex-row flex-row-reverse gap-2 text-primary" lang="ar">{data.name}</h1>
             <Status status={data.status} />
         </div>
-        <p className="Date flex flex-row justify-baseline flex-row-reverse gap-2 text-grey" lang="ar"> 
+        <div className="Date flex flex-row justify-baseline flex-row-reverse gap-2 text-grey" lang="ar"> 
             <Image src={calender} alt="date" />
             <p className="day">{data.date_day}</p>
             <p className="month">{data.date_month}</p>
             <p className="year">{data.date_year}</p>
-        </p>
+        </div>
         <div className="flex flex-row flex-row-reverse justify-between items-center">
             <div className="info">
                 <div className="flex flex-row flex-row-reverse justify-end  gap-2">

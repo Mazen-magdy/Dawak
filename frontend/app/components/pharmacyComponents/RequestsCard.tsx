@@ -6,6 +6,7 @@ import calender from "../../Icons/patient/calender.svg"
 import Image from 'next/image'
 import { useState } from "react"
 type requestCardData = {
+    request_id : string | number
     name : string
     date_day : string 
     date_month : string 
@@ -40,7 +41,7 @@ export default function RequestsCard(data: requestCardData)
             </a>
         )}
         {respond
-        ?<ResponseForm setRespond={setRespond}/> 
+        ?<ResponseForm setRespond={setRespond} request_id={data.request_id}/> 
         :<div className="flex flex-row flex-row justify-end self-end w-full lg:w-1/4 gap-2">
             <Response type="accept" setRespond={setRespond}/>
             <Response type="reject" />

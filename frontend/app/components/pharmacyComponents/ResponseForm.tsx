@@ -1,6 +1,7 @@
 'use client'
-
+import Loader from "../Loader"
 import { Dispatch, SetStateAction, useState } from 'react'
+import { toast } from 'react-toastify'
 
 type ResponseData ={
     packageType : 'box' | 'strip',
@@ -54,16 +55,52 @@ function SwapIcon() {
     )
 }
 
-export default function ResponseForm({setRespond} : {setRespond: Dispatch<SetStateAction<boolean>>}) {
+export default function ResponseForm({setRespond, request_id} : {setRespond: Dispatch<SetStateAction<boolean>>, request_id : string | number}) {
     const [responseData, setResponseData] = useState<ResponseData>({
         packageType: 'box',
         quantity: 1,
         equivalent: '',
-        price: 48.5,
+        price: 48,
         showEquivalent: true,
         note: '',
     })
+    const [loading, setLoading] = useState(false);
+    async function sendResponse() {
+        if (loading) {
+            return
+        }
 
+        setLoading(true)
+        try {
+            const response = await fetch('/api/pharmacy/createResponse', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    ...responseData,
+                    request_id,
+                }),
+            })
+            const result = await response.json() as {
+                success?: boolean
+                message?: string
+            }
+
+            if (!response.ok || !result.success) {
+                throw new Error(result.message || 'تعذر إرسال العرض.')
+            }
+
+            toast.success(result.message || 'تم إرسال العرض بنجاح')
+            setRespond(false)
+        } catch (error) {
+            const message = error instanceof Error ? error.message : 'تعذر إرسال العرض.'
+            toast.error(message)
+            console.error('Create pharmacy response failed:', error)
+        } finally {
+            setLoading(false)
+        }
+    }
     return (
         <div className="w-full space-y-4 text-primary" dir="rtl">
             <div className="space-y-5 rounded-[2rem] bg-state-color-blue p-4 sm:p-7">
@@ -200,7 +237,7 @@ export default function ResponseForm({setRespond} : {setRespond: Dispatch<SetSta
                                     price: Number(event.target.value),
                                 }))}
                                 required
-                                step="0.01"
+                                step="1"
                                 type="number"
                                 value={responseData.price}
                             />
@@ -228,17 +265,18 @@ export default function ResponseForm({setRespond} : {setRespond: Dispatch<SetSta
             <div className="flex gap-3" dir="ltr">
                 <button
                     className="flex min-h-20 flex-1 items-center justify-center gap-2 rounded-2xl bg-accent-3 px-4 text-xl font-bold text-white transition hover:bg-accent-2 sm:text-2xl"
+                    disabled={loading}
                     type="button"
+                    onClick={() => void sendResponse()}
                 >
-                    تأكيد الرد
-                    <CheckIcon className="h-8 w-8" />
+                    {loading
+                        ? <Loader width="w-1/2" height="h-fit" theme="dark" />
+                        : <>تأكيد الرد <CheckIcon className="h-8 w-8" /></>}
                 </button>
                 <button
                     className="flex min-h-20 flex-1 items-center justify-center gap-2 rounded-2xl bg-state-color-blue px-4 text-xl font-bold text-grey-dark transition hover:bg-decoration sm:text-2xl"
                     type="button"
-                    onClick={(e)=>{
-                        setRespond((current) => false);
-                    }}
+                    onClick={() => setRespond(false)}
                 >
                     إلغاء
                     <span aria-hidden="true" className="text-3xl leading-none">×</span>

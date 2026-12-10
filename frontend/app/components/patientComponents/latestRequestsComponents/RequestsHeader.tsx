@@ -1,5 +1,5 @@
 import Image from "next/image"
-import arrow from "../../Icons/patient/viewall.svg"
+import arrow from "../../../Icons/patient/viewall.svg"
 
 export default function RequestsHeader()
 {

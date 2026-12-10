@@ -1,7 +1,7 @@
 import { Suspense } from "react"
 import Hook from "../components/patientComponents/Hook"
 import Actions from "../components/patientComponents/Actions"
-import LatestRequests from "../components/patientComponents/LatestRequests"
+import LatestRequests from "../components/patientComponents/latestRequestsComponents/LatestRequests"
 import Loader from "../components/Loader"
 import { getUserData } from "./getUserData"
 
