@@ -68,7 +68,7 @@ export async function POST(request: Request) {
     }
 
     const { data, error } = await supabase.storage
-        .from("pharmacy_images")
+        .from("pharmacy_image")
         .upload(`${pharmacyId}/profile-image`, image, {
             upsert: true,
             contentType: image.type,
