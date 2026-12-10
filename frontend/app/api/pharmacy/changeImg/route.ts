@@ -83,7 +83,7 @@ export async function POST(request: Request) {
     }
 
     const imageUrl = supabase.storage
-        .from("pharmacy_images")
+        .from("patient_images")
         .getPublicUrl(data.path).data.publicUrl;
 
     const updateResponse = await fetch(`${apiUrl}/pharmacy/profile`, {
