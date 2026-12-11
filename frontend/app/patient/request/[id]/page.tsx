@@ -8,6 +8,7 @@ import back from "@/app/Icons/patient/request/Back.svg"
 import Loader from "@/app/components/Loader"
 import Header from "@/app/components/patientComponents/request/Header"
 import Responses from "@/app/components/patientComponents/request/Responses"
+import usePatientResponseSocket from "@/app/components/patientComponents/usePatientResponseSocket"
 import type { PharmacyResponse } from "@/app/components/patientComponents/request/types"
 import { usePatientRequests } from "../../context"
 
@@ -38,6 +39,7 @@ export default function RequestPage() {
 function RequestContent() {
     const { id } = useParams<{ id: string }>()
     const { accessToken } = usePatientRequests()
+    usePatientResponseSocket()
     const [request, setRequest] = useState<RequestDetails | null>(null)
     const [error, setError] = useState("")
 
