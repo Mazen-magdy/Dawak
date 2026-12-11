@@ -1,5 +1,5 @@
 import express from "express";
-import { signup, pharmacySignup, login } from "../Controllers/authController.js";
+import { signup, pharmacySignup, login, forgetPassword, verifyOtp, resetPassword } from "../Controllers/authController.js";
 
 const authRouter = express.Router();
 
@@ -9,5 +9,8 @@ authRouter.post("/patient/login", login);
 
 
 authRouter.post("/pharmacy/signup", pharmacySignup);
+authRouter.post("/forget-password", forgetPassword);
+authRouter.post("/verify-otp", verifyOtp);
+authRouter.post("/reset-password", resetPassword);
 
 export default authRouter;

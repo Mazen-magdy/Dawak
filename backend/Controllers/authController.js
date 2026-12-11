@@ -1,6 +1,6 @@
 //Signup with email
 
-import { signinSchema } from '../schemas/auth.schema.js';
+import { signinSchema, forgotPasswordSchema, verifyOtpSchema, resetPasswordSchema } from '../schemas/auth.schema.js';
 
 
 import { createClient } from "@supabase/supabase-js";
@@ -11,6 +11,7 @@ export const supabaseAuth = createClient(
     process.env.SUPABASE_SERVICE_ROLE_KEY
 );
 
+//Patient Signup
 
 export const signup = async (req, res) => {
 
@@ -85,7 +86,7 @@ export const signup = async (req, res) => {
 }
 
 
-
+//Pharmacy Signup
 
 export const pharmacySignup = async (req, res) => {
     try {
@@ -201,7 +202,8 @@ const { data: updatedUser, error: metadataError } =
 
 
 
-// Login with email and password
+// Login with email and password for both patients and pharmacies
+
 export const login = async (req, res) => {
     const result = signinSchema.safeParse(req.body);
     console.log(result.data);
@@ -252,3 +254,167 @@ export const login = async (req, res) => {
 };
 
 //export { login };
+
+// Forget Password
+
+export const forgetPassword = async (req, res) => {
+    try {
+        const { email } = req.body;
+
+        // Validate the received data using Zod
+        const result = forgotPasswordSchema.safeParse({ email });
+
+        if (!result.success) {
+            return res.status(400).json({
+                success: false,
+                message: " البريد الإلكتروني غير صحيح",
+                errors: result.error.issues
+            });
+        }
+        
+        const { error } = await supabaseAuth.auth.resetPasswordForEmail(
+            result.data.email
+        );
+
+        if (error) {
+            console.error("Supabase Error:", error);
+            return res.status(400).json({
+                success: false,
+                message: "حدث خطأ أثناء إرسال كود التحقق."
+            });
+        }
+        return res.status(200).json({
+            success: true,
+            message: "تم إرسال كود التحقق إلى بريدك الإلكتروني."
+        });
+
+    } catch (error) {
+        console.error("Error in forgetPassword: ", error);
+        return res.status(500).json({
+        success: false,
+        message: "حدث خطأ في السيرفر، حاول مرة أخرى."
+        });
+    };
+}
+
+
+export const verifyOtp = async (req, res) => {
+    try {
+        const { email, otp } = req.body;
+
+        const result = verifyOtpSchema.safeParse({ email, otp });
+
+        if (!result.success) {
+            return res.status(400).json({
+                success: false,
+                message: "الربيد الإلكتروني أو كود التحقق غير صحيح",
+                errors: result.error.issues
+            });
+        }
+
+    const { data, error } = await supabaseAuth.auth.verifyOtp({
+            email,
+            token: otp,
+            type: "recovery"
+        });
+
+        if (error) {
+            console.error("Supabase Error:", error);
+            return res.status(400).json({
+                success: false,
+                message: "كود التحقق غير صحيح أو منتهي الصلاحية."
+            });
+        }
+        return res.status(200).json({
+            success: true,
+            message: "تم التحقق من كود التحقق بنجاح.",
+            session: data.session
+        });
+
+    } catch (error) {
+        console.error("Error in verifyOtpSchema: ", error);
+        return res.status(500).json({
+            success: false,
+            message: "حدث خطأ في السيرفر، حاول مرة أخرى."
+        });
+    }
+};
+
+
+
+export const resetPassword = async (req, res) => {
+    try {
+        console.log("[Reset Password] Request received.");
+
+        // Validate request data
+        const result = resetPasswordSchema.safeParse(req.body);
+
+        if (!result.success) {
+            console.log("[Reset Password] Validation failed.");
+
+            return res.status(400).json({
+                success: false,
+                message: "بيانات إعادة تعيين كلمة المرور غير صحيحة.",
+                errors: result.error.issues
+            });
+        }
+
+        const { access_token, new_password } = result.data;
+
+        // Verify user identity
+        console.log("[Reset Password] Verifying user token.");
+
+        const { data, error } = await supabaseAuth.auth.getUser(access_token);
+
+        if (error || !data.user) {
+            console.error(
+                "[Reset Password] Token verification failed:",
+                error?.message
+            );
+
+            return res.status(401).json({
+                success: false,
+                message: "جلسة المستخدم غير صالحة."
+            });
+        }
+
+        const userId = data.user.id;
+
+        console.log("[Reset Password] User verified successfully.");
+
+        // Update user password
+        console.log("[Reset Password] Updating password.");
+
+        const { error: updateError } =
+            await supabaseAuth.auth.admin.updateUserById(userId, {
+                password: new_password
+            });
+
+        if (updateError) {
+            console.error(
+                "[Reset Password] Password update failed:",
+                updateError.message
+            );
+
+            return res.status(400).json({
+                success: false,
+                message: "تعذر تغيير كلمة المرور."
+            });
+        }
+
+        console.log("[Reset Password] Password updated successfully.");
+
+        return res.status(200).json({
+            success: true,
+            message: "تم تغيير كلمة المرور بنجاح."
+        });
+
+    } catch (error) {
+        console.error("[Reset Password] Server error:", error.message);
+
+        return res.status(500).json({
+            success: false,
+            message: "حدث خطأ في السيرفر، حاول مرة أخرى."
+        });
+    }
+};
