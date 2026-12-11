@@ -134,7 +134,7 @@ export default function ResponseForm({setRespond, request_id} : {setRespond: Dis
                     </div>
                 </div>
 
-                <div className="flex min-h-24 items-center justify-between gap-4 rounded-2xl border-2 border-grey-25 bg-white px-4 py-3 sm:px-7">
+                <div className="flex-wrap min-h-24 items-center justify-between gap-4 rounded-2xl border-2 border-grey-25 bg-white px-4 py-3 sm:px-7">
                     <label className="text-lg text-grey-dark sm:text-2xl" htmlFor="available-quantity">
                         عدد العبوات:
                     </label>
@@ -228,7 +228,7 @@ export default function ResponseForm({setRespond, request_id} : {setRespond: Dis
                         <span className="block">السعر الإجمالي (ج.م) *</span>
                         <span className="flex h-24 items-center justify-between gap-3 rounded-2xl border-2 border-grey-25 bg-white/60 px-4">
                             <input
-                                className="min-w-0 flex-1 bg-transparent text-2xl font-bold text-primary outline-none"
+                                className="min-w-0 bg-transparent text-2xl font-bold text-primary outline-none"
                                 id="response-price"
                                 inputMode="decimal"
                                 min="0"
@@ -245,10 +245,10 @@ export default function ResponseForm({setRespond, request_id} : {setRespond: Dis
                         </span>
                     </label>
 
-                    <label className="space-y-2 text-lg font-bold sm:text-2xl" htmlFor="patient-note">
+                    <label className="space-y-2 text-lg font-bold sm:text- " htmlFor="patient-note">
                         <span className="block">ملاحظة للمريض (اختياري)</span>
                         <input
-                            className="h-24 w-full rounded-2xl border-2 border-grey-25 bg-white/60 px-4 text-lg font-normal text-primary outline-none placeholder:text-primary focus:border-accent sm:text-xl"
+                            className="h-24 rounded-2xl border-2 border-grey-25 bg-white/60 px-4 lg:text-lg font-normal text-primary outline-none placeholder:text-primary focus:border-accent sm:text-xl"
                             id="patient-note"
                             onChange={(event) => setResponseData((current) => ({
                                 ...current,
