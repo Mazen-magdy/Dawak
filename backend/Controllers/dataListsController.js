@@ -467,3 +467,115 @@ export const getPharmacyRequests = async (req, res) => {
 };
 
 
+/**
+ * Get the patient's requests without response or pharmacy details.
+ */
+export const allrequests = async (req, res) => {
+    try {
+        const patientId = req.user.id;
+        const page = Math.max(1, parseInt(req.query.page, 10) || 1);
+        const limit = Math.min(
+            50,
+            Math.max(1, parseInt(req.query.limit, 10) || 10)
+        );
+        const todayOnly = req.query.today === "true";
+        const from = (page - 1) * limit;
+        const to = from + limit - 1;
+
+        let requestsQuery = req.supabase
+            .from("request")
+            .select(`
+                id,
+                created_at,
+                name,
+                image,
+                status,
+                patient_id,
+                visited_pharmacies
+            `, { count: "exact" })
+            .eq("patient_id", patientId);
+
+        if (todayOnly) {
+            const { start, end } = getCairoDayRange();
+            requestsQuery = requestsQuery
+                .gte("created_at", start)
+                .lt("created_at", end);
+        }
+
+        const {
+            data: requests,
+            error,
+            count
+        } = await requestsQuery
+            .order("created_at", { ascending: false })
+            .range(from, to);
+
+        if (error) {
+            throw error;
+        }
+
+        const total = count ?? 0;
+
+        return res.status(200).json({
+            success: true,
+            message: "Requests retrieved successfully.",
+            requests: requests || [],
+            pagination: {
+                page,
+                limit,
+                total,
+                totalPages: Math.ceil(total / limit),
+                hasNextPage: to + 1 < total,
+                hasPreviousPage: page > 1
+            }
+        });
+    } catch (error) {
+        console.error("Get patient requests without response details error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Failed to retrieve patient requests.",
+            error: error.message
+        });
+    }
+};
+/**
+ *  Get request details
+ */
+export const getRequestById = async (req, res) =>{
+    const {id : request_id} = req.params;
+    console.log(request_id)
+    if(!request_id){
+        return res.status(400).json({status : false,
+            message:"invalid request_id"});
+    }
+    const {data, error} = await req.supabase.from("request")
+                        .select()
+                        .eq("id", request_id)
+    if(error){
+        return res.status(500).json({status : false, message: error})
+    }
+    const {data: responses, error: resError} = await req.supabase.from("response")
+    .select()
+    .eq("request_id", data[0].id);
+    if(resError){
+        return res.status(500).json({status : false, message: resError})
+    }
+    responses.forEach(async element => {
+        const {data : pharmacy, error : pharmError} = await req.supabase.from("pharmacy")
+        .select()
+        .eq("id", element.pharmacy_id);
+
+        if(pharmError){
+            return res.status(500).json({status : false, message: pharmError})
+        }
+        element.pharmacy = pharmacy[0];
+        console.log(element);
+        delete element.pharmacy_id;
+    });
+    console.log("responoses after filter",responses);
+    let request_data = {...data[0],
+        responses : data,
+    }
+    return res.status(200).json({"message": true, data : request_data});
+}

@@ -4,8 +4,7 @@ import Response from "../requestCardComponents/Response"
 import view from "../../../Icons/patient/viewall.svg"
 import calender from "../../../Icons/patient/calender.svg"
 import Image from 'next/image'
-
-import { redirect } from 'next/navigation';
+import Link from "next/link";
 type requestCardData = {
     id : string
     name : string
@@ -19,10 +18,9 @@ type requestCardData = {
 export default function RequestsCard(data: requestCardData)
 {
     
-    return<div 
-    id={data.id}
+    return <Link
+    href={`/patient/request/${data.id}`}
     className="bg-white w-full text-lg rounded-2xl **:text-right flex flex-col gap-2 justify-center p-3 border-2 border-grey-25"
-    onClick={(e)=> redirect(`/patient/request${e.currentTarget.id}`)}
     >
         <div className="flex flex-row flex-row-reverse justify-between items-center w-full">
             <h1 className="name flex flex-row flex-row-reverse gap-2 text-primary" lang="ar">{data.name}</h1>
@@ -42,9 +40,9 @@ export default function RequestsCard(data: requestCardData)
 
                 </div>
             </div>
-            <button className="view rounded-full bg-state-color-blue p-2 flex flex-row items-center justify-center cursor-pointer hover:scale-105 *:transition-all">
+            <span className="view rounded-full bg-state-color-blue p-2 flex flex-row items-center justify-center cursor-pointer hover:scale-105 *:transition-all">
                 <Image src={view} alt="view" className="w-6" />
-            </button>
+            </span>
         </div>
-    </div>
+    </Link>
 }
