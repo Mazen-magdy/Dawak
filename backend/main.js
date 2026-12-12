@@ -13,7 +13,7 @@ import pharmacyRouter from "./routers/pharmacy.router.js";
 import requestRouter from "./routers/requests.router.js";
 import getUserData from "./Controllers/getUserData.js";
 import { signup, login } from "./Controllers/authController.js";
-import dataListsRouter from "./routers/datalists.router.js";
+import { dataListsRouter, dataListsPublicRouter } from "./routers/datalists.router.js";
 
 const app = express();
 const port = 3001;
@@ -115,6 +115,8 @@ app.use("/patient", (req, res, next) => {
 app.use("/patient", patientRouter);
 app.use("/pharmacy", pharmacyRouter);
 app.use("/requests", requestRouter);
+
+app.use("/data-lists", dataListsPublicRouter);
 
 app.use("/data-lists", dataListsRouter);
 
