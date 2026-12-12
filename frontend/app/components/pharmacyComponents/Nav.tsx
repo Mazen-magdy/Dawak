@@ -13,8 +13,8 @@ function LargeWindow({ onSignout }: { onSignout: () => void })
 {
     return <ul className="list-none cursor-pointer  *:hover:underline w-full flex flex-row flex-row-reverse justify-baseline items-center gap-8">
             <li><a href="/pharmacy">الرئيسية</a></li>
-            <li><a href="#">سجل الطلبات</a></li>
-            <li><a href="#">الصيدليات</a></li>
+            <li><a href="/pharmacy/requests">سجل الطلبات</a></li>
+            <li><a href="/pharmacy/pharmacies">الصيدليات</a></li>
             <li><a href="/pharmacy/profile">حسابي</a></li>
             <li onClick={onSignout}>تسجيل الخروج</li>
         </ul>
@@ -40,7 +40,7 @@ function SideBar({
         <ul className="list-none flex flex-col justify-center gap-4 *:py-2 w-4/5 text-center *:border-b-[0.5px] *:border-b-accent">
             <li><a href="/pharmacy">الرئيسية</a></li>
             <li><a href="#">سجل الطلبات</a></li>
-            <li><a href="#">الصيدليات</a></li>
+            <li><a href="/pharmacy/pharmacies">الصيدليات</a></li>
             <li><a href="/pharmacy/profile">حسابي</a></li>
         </ul>
         <button className="text-2xl! font-bold!" onClick={onSignout}>تسجيل الخروج</button>

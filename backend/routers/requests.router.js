@@ -16,6 +16,7 @@ requestRouter.use(authMiddleware);
 // Apply patient authorization to all patient routes
 requestRouter.use(authorizeAccountType("patient", "pharmacy"));
 
+
 // Create a new medicine request
 requestRouter.post("/create", createRequest);
 requestRouter.post("/response", createResponse);

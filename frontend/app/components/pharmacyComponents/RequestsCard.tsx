@@ -42,7 +42,7 @@ export default function RequestsCard(data: requestCardData)
         )}
         {respond
         ?<ResponseForm setRespond={setRespond} request_id={data.request_id}/> 
-        :<div className="flex flex-row flex-row justify-end self-end w-full lg:w-1/4 gap-2">
+        :<div className="flex flex-row items-center gap-5 justify-end">
             <Response type="accept" setRespond={setRespond}/>
             <Response type="reject" />
         </div>

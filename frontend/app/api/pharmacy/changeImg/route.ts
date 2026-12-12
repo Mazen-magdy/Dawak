@@ -74,7 +74,7 @@ export async function POST(request: Request) {
             contentType: image.type,
             cacheControl: "0",
         });
-
+    console.log("error ", error);
     if (error) {
         return NextResponse.json(
             { success: false, message: error.message },

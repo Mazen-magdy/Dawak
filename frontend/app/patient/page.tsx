@@ -6,6 +6,9 @@ import Loader from "../components/Loader"
 import { getUserData } from "./getUserData"
 
 import { cookies } from "next/headers";
+
+
+
 async function PatientContent() {
     const userData = await getUserData();
     const token = (await cookies()).get("access-token")?.value;

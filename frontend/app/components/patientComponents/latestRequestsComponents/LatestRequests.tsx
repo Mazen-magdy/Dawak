@@ -6,6 +6,7 @@ import RequestsHeader from "./RequestsHeader"
 import RequestsCard from "./RequestsCard"
 import EmptyRequests from './EmptyRequests'
 import { usePatientRequests, type DawakRequest } from '@/app/patient/context'
+import usePatientResponseSocket from '../usePatientResponseSocket'
 
 export default function LatestRequests() {
     const { requests, setRequests, accessToken } = usePatientRequests()
@@ -13,6 +14,8 @@ export default function LatestRequests() {
     const [error, setError] = useState('')
     const [isCreateRequestOpen, setIsCreateRequestOpen] = useState(false)
     const [refreshKey, setRefreshKey] = useState(0)
+
+    usePatientResponseSocket()
 
     useEffect(() => {
         const controller = new AbortController()
@@ -46,6 +49,7 @@ export default function LatestRequests() {
                 if (!result.result) {
                     throw new Error('تعذر تحميل طلباتك.')
                 }
+                console.log(result.result.requests)
                 setRequests(result.result.requests)
             } catch (loadError) {
                 if (!controller.signal.aborted) {

@@ -14,8 +14,8 @@ function LargeWindow()
 {
     return <ul className="list-none cursor-pointer  *:hover:underline w-full flex flex-row flex-row-reverse justify-baseline items-center gap-8">
             <li><a href="/patient">الرئيسية</a></li>
-            <li><a href="#">سجل الطلبات</a></li>
-            <li><a href="#">الصيدليات</a></li>
+            <li><a href="/patient/requests">سجل الطلبات</a></li>
+            <li><a href="/patient/pharmacies">الصيدليات</a></li>
             <li><a href="/patient/profile">حسابي</a></li>
             <li onClick={Signout}>تسجيل الخروج</li>
         </ul>
@@ -34,8 +34,8 @@ function SideBar({hide} : {hide :number})
     return <div className={`fixed  bg-primary ${(hide)?"hidden":"flex"} w-[40%] transition-all left-0 top-[8%]  h-[92%] py-4 px-4 text-center gap-4  flex-col justify-between items-center`}>
         <ul className="list-none flex flex-col justify-center gap-4 *:py-2 w-4/5 text-center *:border-b-[0.5px] *:border-b-accent">
             <li><a href="/patient">الرئيسية</a></li>
-            <li><a href="#">سجل الطلبات</a></li>
-            <li><a href="#">الصيدليات</a></li>
+            <li><a href="/patient/requests">سجل الطلبات</a></li>
+            <li><a href="/pharmacy/pharmacies">الصيدليات</a></li>
             <li><a href="/patient/profile">حسابي</a></li>
         </ul>
         <button className="text-2xl! font-bold!" onClick={Signout}>تسجيل الخروج</button>
