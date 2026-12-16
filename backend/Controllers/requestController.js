@@ -1,6 +1,7 @@
 
 import createRequestSchema from "../schemas/request.schema.js";
 import { createResponseSchema } from "../schemas/response.schema.js";
+import { notifyPharmacies, notifyPatient } from "../services/oneSignal.service.js";
 
 // Controller responsible for creating a new medicine request
 export const createRequest = async (req, res) => {
@@ -64,6 +65,15 @@ export const createRequest = async (req, res) => {
 
         }
 
+
+        await notifyPharmacies({
+            title: "طلب دواء جديد",
+            message: "يوجد طلب دواء جديد من أحد المرضى. اضغط للاطلاع على التفاصيل.",
+            data: {
+                type: "new_request",
+                request_id: String(data.id),
+            },
+        });
         // Send success response with the created request
         return res.status(201).json({
             success: true,
@@ -167,6 +177,16 @@ export const createResponse = async (req, res) => {
             `Response sent to patient_${medicineRequest.patient_id}`
         );
 
+
+        await notifyPatient({
+            patientId: medicineRequest.patient_id,
+            title: "تم الرد على طلبك",
+            message: `قامت صيدلية ${pharmacy.name} بالرد على طلب الدواء الخاص بك. اضغط لمعرفة التفاصيل.`,
+            data: {
+                type: "request_response",
+                request_id: String(medicineRequest.id),
+            },
+        });
         // Return success response
         return res.status(201).json({
             success: true,

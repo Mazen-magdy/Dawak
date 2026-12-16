@@ -144,7 +144,7 @@ export const pharmacySignup = async (req, res) => {
                     latitude: lat,
                     longitude: lng,
                     phone: phone,
-                    legal_docs : legal_docs,
+                    legal_docs: legal_docs,
                     account_type: "pharmacy"
                 }
             }
@@ -157,19 +157,19 @@ export const pharmacySignup = async (req, res) => {
             });
         }
 
-            // Update the pharmacy account type in both metadata objects
-const { data: updatedUser, error: metadataError } =
-    await supabaseAuth.auth.admin.updateUserById(
-        data.user.id,
-        {
-            user_metadata: {
-                account_type: "pharmacy"
-            },
-            app_metadata: {
-                account_type: "pharmacy"
-            }
-        }
-    );
+        // Update the pharmacy account type in both metadata objects
+        const { data: updatedUser, error: metadataError } =
+            await supabaseAuth.auth.admin.updateUserById(
+                data.user.id,
+                {
+                    user_metadata: {
+                        account_type: "pharmacy"
+                    },
+                    app_metadata: {
+                        account_type: "pharmacy"
+                    }
+                }
+            );
 
         // Handle metadata update errors
         if (metadataError) {
@@ -271,7 +271,7 @@ export const forgetPassword = async (req, res) => {
                 errors: result.error.issues
             });
         }
-        
+
         const { error } = await supabaseAuth.auth.resetPasswordForEmail(
             result.data.email
         );
@@ -291,8 +291,8 @@ export const forgetPassword = async (req, res) => {
     } catch (error) {
         console.error("Error in forgetPassword: ", error);
         return res.status(500).json({
-        success: false,
-        message: "حدث خطأ في السيرفر، حاول مرة أخرى."
+            success: false,
+            message: "حدث خطأ في السيرفر، حاول مرة أخرى."
         });
     };
 }
@@ -307,12 +307,12 @@ export const verifyOtp = async (req, res) => {
         if (!result.success) {
             return res.status(400).json({
                 success: false,
-                message: "الربيد الإلكتروني أو كود التحقق غير صحيح",
+                message: "البريد الإلكتروني أو كود التحقق غير صحيح",
                 errors: result.error.issues
             });
         }
 
-    const { data, error } = await supabaseAuth.auth.verifyOtp({
+        const { data, error } = await supabaseAuth.auth.verifyOtp({
             email,
             token: otp,
             type: "recovery"
