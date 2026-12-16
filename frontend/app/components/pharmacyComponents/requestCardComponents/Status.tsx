@@ -15,16 +15,26 @@ function Expired(){
     </div>
 }
 
-export default function Status({status, available} : {status :boolean, available:boolean})
+export default function Status({
+    status,
+    available,
+    unavailable = false,
+}: {
+    status: boolean
+    available: boolean
+    unavailable?: boolean
+})
 {
     return<div className="flex flex-row flex-row-reverse justify-between items-center">
-        <p className={`${available? "text-accent-3": "text-error"}`}>{available? "تم التوفر" : "لم يتم التوفر حتى الآن"}</p>
+        <p className={`${unavailable ? "text-error" : available ? "text-accent-3" : "text-error"}`}>
+            {unavailable ? "غير متاح" : available ? "تم التوفر" : "لم يتم التوفر حتى الآن"}
+        </p>
         <div className="*:hover:scale-105 *:transition-all">
             {
-                status &&  <Active />        
+                status && !unavailable && <Active />
             }
             {
-                !status &&  <Expired />
+                !status && !unavailable && <Expired />
             }
         </div>
     </div>

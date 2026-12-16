@@ -40,8 +40,8 @@ export default function ResponsesHeader({
     }
 
     return (
-        <header className="flex w-full flex-col items-end gap-3 text-primary !py-10" dir="rtl">
-            <h1 className="text-base font-bold">
+        <header className="flex w-full flex-col items-start gap-3 text-primary !py-10" dir="rtl">
+            <h1 className="text-right font-bold">
                 ردود الصيدليات ({allResponses.length})
             </h1>
             <div className="flex flex-wrap flex-row gap-2">

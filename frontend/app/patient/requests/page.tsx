@@ -2,6 +2,6 @@ import LatestRequests from "@/app/components/patientComponents/latestRequestsCom
 
 export default function Requests(){
     return<div className="pt-24 px-5">
-        <LatestRequests />
+        <LatestRequests view="all" />
     </div>
 }

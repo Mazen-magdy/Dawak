@@ -8,6 +8,8 @@ export type PharmacyData = {
     longitude: number | null
 }
 
+export type PharmacySort = "nearest" | "latest" | "farthest" | "oldest"
+
 export type PharmacyListResponse = {
     success: boolean
     message?: string

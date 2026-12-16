@@ -77,7 +77,7 @@ const getCairoDayRange = () => {
 
 /**
  * Get pharmacies list
- * Supports pagination and search by pharmacy name.
+ * Supports pagination, search by pharmacy name, and sorting by date or distance.
  */
 export const getPharmacies = async (req, res) => {
     try {
@@ -89,13 +89,44 @@ export const getPharmacies = async (req, res) => {
         );
 
         const search = (req.query.search || "").trim();
+        const sort = req.query.sort || "latest";
+        const distanceSort = sort === "nearest" || sort === "farthest";
+
+        if (!["nearest", "latest", "farthest", "oldest"].includes(sort)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid pharmacy sort option."
+            });
+        }
+
+        const latitude = Number(req.query.latitude);
+        const longitude = Number(req.query.longitude);
+        if (
+            distanceSort &&
+            (
+                req.query.latitude == null ||
+                req.query.longitude == null ||
+                !Number.isFinite(latitude) ||
+                !Number.isFinite(longitude) ||
+                latitude < -90 ||
+                latitude > 90 ||
+                longitude < -180 ||
+                longitude > 180
+            )
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Valid coordinates are required to sort by distance."
+            });
+        }
 
         const from = (page - 1) * limit;
         const to = from + limit - 1;
 
-        let query = req.supabase
-            .from("pharmacy")
-            .select(`
+        const selectPharmacies = (withCount = true) => {
+            let query = req.supabase
+                .from("pharmacy")
+                .select(`
                 id,
                 name,
                 description,
@@ -108,27 +139,128 @@ export const getPharmacies = async (req, res) => {
                 links,
                 created_at,
                 last_modified
-            `, { count: "exact" })
-            .order("created_at", { ascending: false })
-            .range(from, to);
+            `, withCount ? { count: "exact" } : {});
 
-        // Search pharmacies by name
-        if (search) {
-            query = query.ilike("name", `%${search}%`);
+            if (search) {
+                query = query.ilike("name", `%${search}%`);
+            }
+
+            return query;
+        };
+
+        let pharmacies;
+        let total;
+
+        if (distanceSort) {
+            const batchSize = 500;
+            const allPharmacies = [];
+            let exactTotal = null;
+
+            // Distance sorting must happen before slicing the requested page.
+            for (let offset = 0; ; offset += batchSize) {
+                const {
+                    data,
+                    error,
+                    count
+                } = await selectPharmacies(offset === 0)
+                    .order("created_at", { ascending: false })
+                    .order("id", { ascending: true })
+                    .range(offset, offset + batchSize - 1);
+
+                if (error) {
+                    throw error;
+                }
+
+                if (offset === 0) {
+                    exactTotal = count;
+                }
+                const batch = data || [];
+                allPharmacies.push(...batch);
+
+                if (
+                    batch.length < batchSize ||
+                    (exactTotal !== null && allPharmacies.length >= exactTotal)
+                ) {
+                    break;
+                }
+            }
+            total = exactTotal ?? allPharmacies.length;
+
+            const getDistanceInKm = (pharmacy) => {
+                if (pharmacy.latitude == null || pharmacy.longitude == null) {
+                    return null;
+                }
+
+                const pharmacyLatitude = Number(pharmacy.latitude);
+                const pharmacyLongitude = Number(pharmacy.longitude);
+                if (
+                    !Number.isFinite(pharmacyLatitude) ||
+                    !Number.isFinite(pharmacyLongitude)
+                ) {
+                    return null;
+                }
+
+                const toRadians = (degrees) => degrees * Math.PI / 180;
+                const latitudeDifference = toRadians(pharmacyLatitude - latitude);
+                const longitudeDifference = toRadians(pharmacyLongitude - longitude);
+                const haversine =
+                    Math.sin(latitudeDifference / 2) ** 2 +
+                    Math.cos(toRadians(latitude)) *
+                    Math.cos(toRadians(pharmacyLatitude)) *
+                    Math.sin(longitudeDifference / 2) ** 2;
+                const boundedHaversine = Math.min(1, Math.max(0, haversine));
+
+                return 6371 * 2 * Math.atan2(
+                    Math.sqrt(boundedHaversine),
+                    Math.sqrt(1 - boundedHaversine)
+                );
+            };
+
+            pharmacies = allPharmacies
+                .map((pharmacy) => ({
+                    pharmacy,
+                    distance: getDistanceInKm(pharmacy)
+                }))
+                .sort((left, right) => {
+                    if (left.distance == null && right.distance != null) return 1;
+                    if (right.distance == null && left.distance != null) return -1;
+
+                    if (left.distance != null && right.distance != null) {
+                        const distanceDifference = sort === "nearest"
+                            ? left.distance - right.distance
+                            : right.distance - left.distance;
+                        if (distanceDifference !== 0) return distanceDifference;
+                    }
+
+                    const latestFirst = right.pharmacy.created_at.localeCompare(
+                        left.pharmacy.created_at
+                    );
+                    return latestFirst || left.pharmacy.id.localeCompare(right.pharmacy.id);
+                })
+                .slice(from, to + 1)
+                .map(({ pharmacy }) => pharmacy);
+        } else {
+            const {
+                data,
+                error,
+                count
+            } = await selectPharmacies()
+                .order("created_at", { ascending: sort === "oldest" })
+                .order("id", { ascending: true })
+                .range(from, to);
+
+            if (error) {
+                throw error;
+            }
+
+            pharmacies = data || [];
+            total = count ?? 0;
         }
-
-        const { data, error, count } = await query;
-
-        if (error) {
-            throw error;
-        }
-
-        const total = count ?? 0;
 
         return res.status(200).json({
             success: true,
             message: "Pharmacies retrieved successfully.",
-            pharmacies: data,
+            pharmacies,
             pagination: {
                 page,
                 limit,
@@ -364,7 +496,7 @@ export const getPatientRequests = async (req, res) => {
 };
 
 /**
- * Get pending requests that have not already received a response from this pharmacy.
+ * Get paginated pending requests with this pharmacy's response state.
  */
 
 
@@ -382,12 +514,29 @@ export const getPharmacyRequests = async (req, res) => {
         const to = from + limit - 1;
 
         const { start, end } = getCairoDayRange();
+        const todayOnly = req.query.today === "true";
+        const sort = req.query.sort || "latest";
+        const responseStatus = req.query.responseStatus || "all";
+
+        if (!["latest", "oldest"].includes(sort)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid request sort option."
+            });
+        }
+
+        if (!["all", "responded", "notresponded"].includes(responseStatus)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid response status filter."
+            });
+        }
 
         // Get all request IDs this pharmacy has responded to.
         const { data: pharmacyResponses, error: responsesError } =
             await req.supabase
                 .from("response")
-                .select("request_id")
+                .select("request_id, status")
                 .eq("pharmacy_id", pharmacyId);
 
         if (responsesError) throw responsesError;
@@ -396,6 +545,11 @@ export const getPharmacyRequests = async (req, res) => {
             (pharmacyResponses || []).map(response =>
                 String(response.request_id)
             )
+        );
+        const unavailableRequestIds = new Set(
+            (pharmacyResponses || [])
+                .filter(response => response.status === false)
+                .map(response => String(response.request_id))
         );
 
         // Insights: today's pending requests only.
@@ -417,23 +571,53 @@ export const getPharmacyRequests = async (req, res) => {
 
         const waitingForReply = total - responded;
 
-        // Requests list: ALL pending requests, without a date filter.
-        const { data: requests, error: requestsError, count } =
-            await req.supabase
+        // Requests list: apply response and date filters before sorting and pagination.
+        const noRespondedRequests =
+            responseStatus === "responded" && respondedRequestIds.size === 0;
+        let requests = [];
+        let requestCount = 0;
+
+        if (!noRespondedRequests) {
+            let requestsQuery = req.supabase
                 .from("request")
                 .select(
                     "id, created_at, name, image, status",
                     { count: "exact" }
                 )
-                .eq("status", "pending")
-                .order("created_at", { ascending: false })
+                .eq("status", "pending");
+
+            if (todayOnly) {
+                requestsQuery = requestsQuery
+                    .gte("created_at", start)
+                    .lt("created_at", end);
+            }
+
+            if (responseStatus === "responded") {
+                requestsQuery = requestsQuery.in("id", [...respondedRequestIds]);
+            } else if (
+                (responseStatus === "notresponded" || todayOnly) &&
+                respondedRequestIds.size > 0
+            ) {
+                requestsQuery = requestsQuery.not(
+                    "id",
+                    "in",
+                    `(${[...respondedRequestIds].join(",")})`
+                );
+            }
+
+            const { data, error: requestsError, count } = await requestsQuery
+                .order("created_at", { ascending: sort === "oldest" })
                 .range(from, to);
 
-        if (requestsError) throw requestsError;
+            if (requestsError) throw requestsError;
+            requests = data || [];
+            requestCount = count ?? 0;
+        }
 
         const requestsWithResponseStatus = (requests || []).map(request => ({
             ...request,
-            has_responded: respondedRequestIds.has(String(request.id))
+            has_responded: respondedRequestIds.has(String(request.id)),
+            unavailable: unavailableRequestIds.has(String(request.id))
         }));
 
         return res.status(200).json({
@@ -448,9 +632,9 @@ export const getPharmacyRequests = async (req, res) => {
             pagination: {
                 page,
                 limit,
-                total: count ?? 0,
-                totalPages: Math.ceil((count ?? 0) / limit),
-                hasNextPage: to + 1 < (count ?? 0),
+                total: requestCount,
+                totalPages: Math.ceil(requestCount / limit),
+                hasNextPage: to + 1 < requestCount,
                 hasPreviousPage: page > 1
             }
         });

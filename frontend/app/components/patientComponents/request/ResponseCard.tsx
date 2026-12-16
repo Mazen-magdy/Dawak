@@ -9,15 +9,15 @@ function AvailabilityBadge({ status }: { status: boolean }) {
             className={`flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-xs ${
                 status
                     ? "bg-state-color-green/[40%] text-accent-3"
-                    : "bg-state-color-green/[40%] text-accent-3"
+                    : "bg-state-color-red/[40%] text-error"
             }`}
         >
             {status ? (
                 <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-accent-3" />
             ) : (
-                <span aria-hidden="true">↔</span>
+                <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-error" />
             )}
-            {status ? "متوفر" : "بديل متاح"}
+            {status ? "متوفر" : "غير متاح"}
         </span>
     )
 }
@@ -75,25 +75,27 @@ export default function ResponseCard({ res }: { res: PharmacyResponse }) {
 
             <div className="my-3 border-t border-stroke" />
 
-            <div className="space-y-2 text-sm">
-                <div className="flex items-center justify-between gap-3">
-                    <p>الكمية: علبة ({res.amount})</p>
-                    <p className="flex items-baseline gap-1" dir="ltr">
-                        <span className="font-bold text-lg">{res.price.toFixed(2)}</span>
-                        <span className="text-grey">ج.م</span>
-                    </p>
+            {res.status && (
+                <div className="space-y-2 text-sm">
+                    <div className="flex items-center justify-between gap-3">
+                        <p>الكمية: علبة ({res.amount})</p>
+                        <p className="flex items-baseline gap-1" dir="ltr">
+                            <span className="font-bold text-lg">{res.price.toFixed(2)}</span>
+                            <span className="text-grey">ج.م</span>
+                        </p>
+                    </div>
+                    {res.alternative && (
+                        <p className="border-t border-stroke pt-2">
+                            البديل: {res.alternative}
+                        </p>
+                    )}
+                    {res.notes && (
+                        <p className="border-t border-stroke pt-2">
+                            ملاحظات: {res.notes}
+                        </p>
+                    )}
                 </div>
-                {res.alternative && (
-                    <p className="border-t border-stroke pt-2">
-                        البديل: {res.alternative}
-                    </p>
-                )}
-                {res.notes && (
-                    <p className="border-t border-stroke pt-2">
-                        ملاحظات: {res.notes}
-                    </p>
-                )}
-            </div>
+            )}
 
             <div className="mt-3 grid grid-cols-2 gap-2 border-t border-stroke pt-3">
                 {pharmacy?.phone ? (

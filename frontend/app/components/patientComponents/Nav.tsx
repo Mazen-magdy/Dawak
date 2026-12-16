@@ -35,7 +35,7 @@ function SideBar({hide} : {hide :number})
         <ul className="list-none flex flex-col justify-center gap-4 *:py-2 w-4/5 text-center *:border-b-[0.5px] *:border-b-accent">
             <li><a href="/patient">الرئيسية</a></li>
             <li><a href="/patient/requests">سجل الطلبات</a></li>
-            <li><a href="/pharmacy/pharmacies">الصيدليات</a></li>
+            <li><a href="/patient/pharmacies">الصيدليات</a></li>
             <li><a href="/patient/profile">حسابي</a></li>
         </ul>
         <button className="text-2xl! font-bold!" onClick={Signout}>تسجيل الخروج</button>
@@ -49,7 +49,7 @@ export async function Signout(){
     })
     const payload = (await res).json;
     console.log(payload);
-    redirect("/login")
+    redirect("/")
 }
 
 export default function Nav({ image }: { image?: string | null })

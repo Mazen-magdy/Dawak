@@ -1,14 +1,26 @@
+"use client"
+
 import Image from "next/image"
+import Link from "next/link"
 import arrow from "../../../Icons/patient/viewall.svg"
 
-export default function RequestsHeader()
-{
-
-    return<div className="flex flex-row flex-row-reverse justify-between items-center w-full">
-        <h1>آخر طلباتك</h1>
-        <p className="flex flex-row justify-baseline flex-row-reverse"> 
-            عرض الكل
-            <Image src={arrow} alt="" />
-        </p>
-    </div>
+export default function RequestsHeader({
+    view,
+}: {
+    view: "home" | "all"
+}) {
+    return (
+        <header className="flex w-full flex-row-reverse items-center justify-between">
+            <h1>{view === "all" ? "كل طلباتك" : "آخر طلباتك"}</h1>
+            {view === "home" && (
+                <Link
+                    className="flex flex-row-reverse items-center"
+                    href="/patient/requests"
+                >
+                    عرض الكل
+                    <Image src={arrow} alt="" />
+                </Link>
+            )}
+        </header>
+    )
 }

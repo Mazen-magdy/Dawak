@@ -3,18 +3,25 @@
 import { useEffect, useRef, useState } from "react"
 import PharmacyCard from "./PharmacyCard"
 import SearchPharmacy from "./SearchPharmacy"
-import type { PharmacyData, PharmacyListResponse } from "./types"
+import type { PharmacyData, PharmacyListResponse, PharmacySort } from "./types"
 
 const PAGE_SIZE = 20
 
 export default function PharmaciesDirectory() {
     const [pharmacies, setPharmacies] = useState<PharmacyData[]>([])
     const [search, setSearch] = useState("")
+    const [sort, setSort] = useState<PharmacySort>("latest")
+    const [coordinates, setCoordinates] = useState<{
+        latitude: number
+        longitude: number
+    } | null>(null)
     const [page, setPage] = useState(1)
     const [hasNextPage, setHasNextPage] = useState(false)
     const [isLoading, setIsLoading] = useState(true)
     const [isLoadingMore, setIsLoadingMore] = useState(false)
+    const [isLocating, setIsLocating] = useState(false)
     const [error, setError] = useState("")
+    const [locationError, setLocationError] = useState("")
     const [refreshKey, setRefreshKey] = useState(0)
     const loadMoreController = useRef<AbortController | null>(null)
 
@@ -32,9 +39,14 @@ export default function PharmaciesDirectory() {
             const params = new URLSearchParams({
                 page: "1",
                 limit: String(PAGE_SIZE),
+                sort,
             })
             if (search.trim()) {
                 params.set("search", search.trim())
+            }
+            if (coordinates && (sort === "nearest" || sort === "farthest")) {
+                params.set("latitude", String(coordinates.latitude))
+                params.set("longitude", String(coordinates.longitude))
             }
 
             try {
@@ -77,7 +89,7 @@ export default function PharmaciesDirectory() {
             controller.abort()
             loadMoreController.current?.abort()
         }
-    }, [refreshKey, search])
+    }, [coordinates, refreshKey, search, sort])
 
     async function loadMore() {
         if (!hasNextPage || isLoadingMore) {
@@ -90,9 +102,14 @@ export default function PharmaciesDirectory() {
         const params = new URLSearchParams({
             page: String(nextPage),
             limit: String(PAGE_SIZE),
+            sort,
         })
         if (search.trim()) {
             params.set("search", search.trim())
+        }
+        if (coordinates && (sort === "nearest" || sort === "farthest")) {
+            params.set("latitude", String(coordinates.latitude))
+            params.set("longitude", String(coordinates.longitude))
         }
 
         setIsLoadingMore(true)
@@ -132,9 +149,61 @@ export default function PharmaciesDirectory() {
         }
     }
 
+    function handleSortChange(nextSort: PharmacySort) {
+        setLocationError("")
+        if (nextSort !== "nearest" && nextSort !== "farthest") {
+            setSort(nextSort)
+            return
+        }
+        if (coordinates) {
+            setSort(nextSort)
+            return
+        }
+        if (!navigator.geolocation) {
+            setLocationError("متصفحك لا يدعم تحديد الموقع.")
+            return
+        }
+
+        setIsLocating(true)
+        navigator.geolocation.getCurrentPosition(
+            (position) => {
+                setCoordinates({
+                    latitude: position.coords.latitude,
+                    longitude: position.coords.longitude,
+                })
+                setSort(nextSort)
+                setIsLocating(false)
+            },
+            (geolocationError) => {
+                setLocationError(
+                    geolocationError.code === geolocationError.PERMISSION_DENIED
+                        ? "اسمح للموقع بالوصول إلى موقعك لعرض الصيدليات حسب المسافة."
+                        : "تعذر تحديد موقعك. حاول مرة أخرى.",
+                )
+                setIsLocating(false)
+            },
+            {
+                enableHighAccuracy: false,
+                maximumAge: 60_000,
+                timeout: 10_000,
+            },
+        )
+    }
+
     return (
         <main className="flex min-h-screen flex-col gap-3 px-4 pb-8 pt-24" dir="rtl">
-            <SearchPharmacy value={search} onChange={setSearch} />
+            <SearchPharmacy
+                isLocating={isLocating}
+                onChange={setSearch}
+                onSortChange={handleSortChange}
+                sort={sort}
+                value={search}
+            />
+            {locationError && (
+                <p className="text-sm text-error" role="alert">
+                    {locationError}
+                </p>
+            )}
 
             {isLoading ? (
                 <p aria-live="polite" className="py-8 text-center text-grey">

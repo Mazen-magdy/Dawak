@@ -14,8 +14,8 @@ export default function Hero()
                 <p className="!text-lg text-grey !my-3">كل الصيدليات المسجّلة في مكان واحد، وردودها على طلبك أول بأول.</p>
                 <div className="flex w-full flex-row gap-4 justify-center *:cursor-pointer *:hover:scale-105 *:transition-all">
                     <Link href="./signup"><button className="rounded-2xl bg-background p-2 w-40 text-primary  border-grey-25! cursor-pointer orderMed">اطلب دواءك</button></Link>
-                    <button className="rounded-2xl bg-primary p-2 w-40 text-background ">تصفح الصيدليات</button>
-                </div>
+                    <Link href="./main/explorePharmacies"><button className="rounded-2xl bg-primary p-2 w-40 text-background ">تصفح الصيدليات</button>
+                </Link> </div>
             </div>
         </section>
     )

@@ -1,6 +1,7 @@
 'use client'
 
-import { useRef, useState } from 'react'
+import Image from 'next/image'
+import { useEffect, useRef, useState } from 'react'
 import type { ChangeEvent, Dispatch, FormEvent, SetStateAction } from 'react'
 import { usePatientRequests } from '@/app/patient/context'
 import { createPatientRequest } from './requestService'
@@ -22,14 +23,25 @@ export default function CreateRequest({ setRequest, token }: CreateRequestProps 
         image: null,
     })
     const imageInput = useRef<HTMLInputElement>(null)
+    const [imagePreviewUrl, setImagePreviewUrl] = useState<string | null>(null)
     const [isSubmitting, setIsSubmitting] = useState(false)
     const [submitError, setSubmitError] = useState('')
 
+    useEffect(() => {
+        return () => {
+            if (imagePreviewUrl) {
+                URL.revokeObjectURL(imagePreviewUrl)
+            }
+        }
+    }, [imagePreviewUrl])
+
     function handleImageChange(event: ChangeEvent<HTMLInputElement>) {
+        const image = event.target.files?.[0] ?? null
         setRequestData((current) => ({
             ...current,
-            image: event.target.files?.[0] ?? null,
+            image,
         }))
+        setImagePreviewUrl(image ? URL.createObjectURL(image) : null)
     }
 
     async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -66,6 +78,7 @@ export default function CreateRequest({ setRequest, token }: CreateRequestProps 
 
     function clearImage() {
         setRequestData((current) => ({ ...current, image: null }))
+        setImagePreviewUrl(null)
         if (imageInput.current) {
             imageInput.current.value = ''
         }
@@ -122,24 +135,38 @@ export default function CreateRequest({ setRequest, token }: CreateRequestProps 
                             className="flex min-h-40 cursor-pointer flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-accent/60 bg-state-color-blue/60 px-4 py-6 text-center transition hover:bg-state-color-blue"
                             htmlFor="prescription-image"
                         >
-                            <svg
-                                aria-hidden="true"
-                                className="h-10 w-10 text-accent-3"
-                                fill="none"
-                                viewBox="0 0 24 24"
-                                xmlns="http://www.w3.org/2000/svg"
-                            >
-                                <path
-                                    d="M12 16V4m0 0L7 9m5-5 5 5M5 15v4a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-4"
-                                    stroke="currentColor"
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                    strokeWidth="1.8"
+                            {imagePreviewUrl ? (
+                                <Image
+                                    alt="معاينة صورة الروشتة"
+                                    className="max-h-48 w-full rounded-xl object-contain"
+                                    height={360}
+                                    sizes="(max-width: 640px) 90vw, 384px"
+                                    src={imagePreviewUrl}
+                                    unoptimized
+                                    width={480}
                                 />
-                            </svg>
-                            <span className="font-bold text-primary">
-                                {requestData.image ? 'تم اختيار الصورة' : 'اضغط لاختيار صورة الروشتة'}
-                            </span>
+                            ) : (
+                                <>
+                                    <svg
+                                        aria-hidden="true"
+                                        className="h-10 w-10 text-accent-3"
+                                        fill="none"
+                                        viewBox="0 0 24 24"
+                                        xmlns="http://www.w3.org/2000/svg"
+                                    >
+                                        <path
+                                            d="M12 16V4m0 0L7 9m5-5 5 5M5 15v4a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-4"
+                                            stroke="currentColor"
+                                            strokeLinecap="round"
+                                            strokeLinejoin="round"
+                                            strokeWidth="1.8"
+                                        />
+                                    </svg>
+                                    <span className="font-bold text-primary">
+                                        اضغط لاختيار صورة الروشتة
+                                    </span>
+                                </>
+                            )}
                             <span className="max-w-full truncate text-sm text-grey-dark">
                                 {requestData.image?.name ?? 'يمكنك إرفاق صورة بصيغة JPG أو PNG أو WebP حتى 10 ميجابايت'}
                             </span>

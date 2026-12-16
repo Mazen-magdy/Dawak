@@ -18,9 +18,6 @@ async function GetToken(){
         redirect("/login")
     }
     return <div className="px-5 py-22">
-            <h1 className="text-right pb-10">
-                سجل الطلبات
-            </h1>
-            <LatestRequests accessToken={accessToken} />
+            <LatestRequests accessToken={accessToken} view="all" />
     </div>
 }

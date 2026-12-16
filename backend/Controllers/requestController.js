@@ -129,6 +129,30 @@ export const createResponse = async (req, res) => {
             });
         }
 
+        const { data: existingResponse, error: existingResponseError } =
+            await req.supabase
+                .from("response")
+                .select("id")
+                .eq("request_id", medicineRequest.id)
+                .eq("pharmacy_id", pharmacy.id)
+                .limit(1)
+                .maybeSingle();
+
+        if (existingResponseError) {
+            console.error("Check existing pharmacy response error:", existingResponseError);
+            return res.status(500).json({
+                success: false,
+                message: "تعذر التحقق من الرد السابق."
+            });
+        }
+
+        if (existingResponse) {
+            return res.status(409).json({
+                success: false,
+                message: "لقد تم الرد على هذا الطلب بالفعل."
+            });
+        }
+
         // Insert response into Supabase
         const { data, error } = await req.supabase
             .from("response")
@@ -141,6 +165,13 @@ export const createResponse = async (req, res) => {
 
         if (error) {
             console.error("Create response error:", error);
+
+            if (error.code === "23505") {
+                return res.status(409).json({
+                    success: false,
+                    message: "لقد تم الرد على هذا الطلب بالفعل."
+                });
+            }
 
             return res.status(500).json({
                 success: false,

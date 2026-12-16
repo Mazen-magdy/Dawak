@@ -28,7 +28,7 @@ async function PharmacyContent() {
         <div className="p-5 py-24 flex flex-col gap-5 items-center *:w-full">
             <Hook id={userData.id} name={userData.name} address={userData.address} status={userData.status}/>
             <Statistics />
-            <LatestRequests accessToken={accessToken} />
+            <LatestRequests accessToken={accessToken} view="home" />
         </div>
     </div>
 }

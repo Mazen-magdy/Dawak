@@ -1,7 +1,7 @@
 'use client'
 import CreateRequest from "./createRequest/CreateRequest";
 
-import { useEffect, useState } from "react"
+import { Dispatch, SetStateAction, useEffect, useState } from "react"
 
 type userData = {
     name : string,
@@ -9,9 +9,9 @@ type userData = {
 }
 
 
-export default function Actions({userData, token} : {userData: userData, token: string})
+export default function Actions({userData, token, request, setRquest} 
+    : {userData: userData, token: string, request : boolean, setRquest : Dispatch<SetStateAction<boolean>>})
 {
-    const [request, setRquest] = useState(false);
     
 
     return<div className="flex flex-col gap-4" id="home">

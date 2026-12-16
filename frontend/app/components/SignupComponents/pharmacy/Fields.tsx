@@ -100,7 +100,7 @@ export function MapField<T extends LocationFields>({
                 )}
             </div>
             <button
-                className="w-30 rounded-2xl bg-primary/[50%] cursor-pointer hover:opacity-[0.9] transition-all p-2 text-white"
+                className="w-30 rounded-2xl bg-primary cursor-pointer  hover:opacity-[0.9] transition-all p-2 text-white"
                 onClick={() => setIsMapOpen(true)}
                 type="button"
             >

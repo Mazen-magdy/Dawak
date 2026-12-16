@@ -1,6 +1,7 @@
 import { Suspense } from "react"
 import Hook from "../components/patientComponents/Hook"
 import Actions from "../components/patientComponents/Actions"
+import PatientInteractions from "../components/patientComponents/PatientInteractions"
 import LatestRequests from "../components/patientComponents/latestRequestsComponents/LatestRequests"
 import Loader from "../components/Loader"
 import { getUserData } from "./getUserData"
@@ -15,9 +16,13 @@ async function PatientContent() {
 
     return <div>
         <div className="p-5 py-24 flex flex-col gap-5 items-center *:w-full">
-            <Hook userData={userData} token={token || ""}/>
-            <Actions />
-            <LatestRequests />
+            {/* <Hook userData={userData} token={token || ""}/>
+            <Actions /> */}
+            <PatientInteractions 
+                userData={userData}
+                token = {token}
+            />
+            <LatestRequests view="home" />
         </div>
     </div>
 }

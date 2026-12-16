@@ -179,7 +179,7 @@ const router = useRouter();
             <form onSubmit={SubmissionHandler} action="#" className='w-full flex flex-col items-center gap-5 *:bg-white p-0 *:h-12 *:rounded-xl *:border-stroke *:border-[1px] *:w-full'>
                 <InputField formData={formData} setFormData={setFormData} field="email" type="email" placeholder="البريد الإلكتروني" Icon={emailIcon} />
                 <PasswordField formData={formData} setFormData={setFormData} field="password" placeholder="كلمة المرور" />
-                <p className="!border-none !bg-transparent text-sm cursor-pointer">هل نسيت كلمة المرور؟</p>
+                <Link href="/login/forgetPassword" className="!border-none !bg-transparent text-sm cursor-pointer"><p >هل نسيت كلمة المرور؟</p></Link>
                 <button disabled={isLoading} className="cursor-pointer !rounded-3xl transition-all hover:scale-105 bg-primary! text-white disabled:cursor-wait" type="submit">
                     {isLoading
                         ? <Loader width="w-full" height="h-full" theme="light" logoClassName="w-8 h-8 object-contain" />

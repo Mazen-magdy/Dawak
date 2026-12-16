@@ -15,12 +15,19 @@ type requestCardData = {
     available : boolean
     latest : boolean
     image? : string | null
+    hasResponded?: boolean
+    unavailable?: boolean
+    markingUnavailable?: boolean
+    onMarkUnavailable: (requestId: string | number) => void
+    onResponded: (requestId: string | number) => void
 }
 export default function RequestsCard(data: requestCardData)
 {
-    const [respond, setRespond] = useState(data.latest);
-    return<div className="bg-white w-full text-lg rounded-2xl **:text-right flex flex-col gap-2 justify-center p-3 border-2 border-grey-25">
-        <Status status={data.status} available={data.available} />
+    const [respond, setRespond] = useState(false);
+    return<div className={`w-full text-lg rounded-2xl **:text-right flex flex-col gap-2 justify-center p-3 border-2 border-grey-25 ${
+        data.hasResponded ? "bg-state-color-blue/[50%] opacity-75" : "bg-white"
+    }`}>
+        <Status status={data.status} available={data.available} unavailable={data.unavailable} />
         <div className="flex flex-row flex-row-reverse justify-between items-center w-full">
             <h1 className="name flex flex-row flex-row-reverse gap-2 text-primary" lang="ar">{data.name}</h1>
         </div>
@@ -40,11 +47,24 @@ export default function RequestsCard(data: requestCardData)
                 عرض صورة الروشتة
             </a>
         )}
-        {respond
-        ?<ResponseForm setRespond={setRespond} request_id={data.request_id}/> 
+        {data.hasResponded
+        ? <p className={`self-end text-sm font-bold ${data.unavailable ? "text-error" : "text-accent-3"}`} dir="rtl">
+            {data.unavailable ? "تم تسجيل الطلب كغير متاح" : "تم الرد على هذا الطلب"}
+        </p>
+        : respond
+        ?<ResponseForm
+            setRespond={setRespond}
+            request_id={data.request_id}
+            onResponseCreated={() => data.onResponded(data.request_id)}
+        />
         :<div className="flex flex-row items-center gap-5 justify-end">
             <Response type="accept" setRespond={setRespond}/>
-            <Response type="reject" />
+            <Response
+                type="reject"
+                onReject={() => data.onMarkUnavailable(data.request_id)}
+                disabled={data.markingUnavailable}
+                loading={data.markingUnavailable}
+            />
         </div>
         }
     </div>

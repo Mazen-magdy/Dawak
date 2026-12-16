@@ -8,12 +8,40 @@ import EmptyRequests from './EmptyRequests'
 import { usePatientRequests, type DawakRequest } from '@/app/patient/context'
 import usePatientResponseSocket from '../usePatientResponseSocket'
 
-export default function LatestRequests() {
+type LatestRequestsProps = {
+    view: "home" | "all"
+}
+
+type RequestsPagination = {
+    page: number
+    limit: number
+    total: number
+    totalPages: number
+    hasNextPage: boolean
+    hasPreviousPage: boolean
+}
+
+type RequestsApiResult = {
+    success: boolean
+    message?: string
+    requests: DawakRequest[]
+    pagination?: RequestsPagination
+}
+
+type RequestsApiResponse = {
+    status: boolean
+    message?: string
+    result?: RequestsApiResult
+}
+
+export default function LatestRequests({ view }: LatestRequestsProps) {
     const { requests, setRequests, accessToken } = usePatientRequests()
     const [isLoading, setIsLoading] = useState(true)
     const [error, setError] = useState('')
     const [isCreateRequestOpen, setIsCreateRequestOpen] = useState(false)
     const [refreshKey, setRefreshKey] = useState(0)
+    const [page, setPage] = useState(1)
+    const [pagination, setPagination] = useState<RequestsPagination | null>(null)
 
     usePatientResponseSocket()
 
@@ -30,27 +58,28 @@ export default function LatestRequests() {
                         'Content-Type': 'application/json',
                     },
                     body: JSON.stringify({
-                        today: true,
-                        page: 1,
+                        today: view === "home",
+                        page: view === "home" ? 1 : page,
                         limit: 10,
                     }),
                     signal: controller.signal,
                 })
-                const result = await res.json() as {
-                    status: boolean
-                    message?: string
-                    result?: {
-                        requests: DawakRequest[]
-                    }
-                }
+                const result = await res.json() as RequestsApiResponse
                 if (!res.ok || !result.status) {
                     throw new Error(result.message || 'تعذر تحميل طلباتك.')
                 }
-                if (!result.result) {
+                if (!result.result?.success) {
+                    throw new Error(result.result?.message || 'تعذر تحميل طلباتك.')
+                }
+                if (!Array.isArray(result.result.requests)) {
                     throw new Error('تعذر تحميل طلباتك.')
                 }
-                console.log(result.result.requests)
+                if (view === "all" && !result.result.pagination) {
+                    throw new Error('تعذر تحميل بيانات صفحات الطلبات.')
+                }
+
                 setRequests(result.result.requests)
+                setPagination(result.result.pagination ?? null)
             } catch (loadError) {
                 if (!controller.signal.aborted) {
                     setError(loadError instanceof Error ? loadError.message : 'تعذر تحميل طلباتك.')
@@ -64,7 +93,7 @@ export default function LatestRequests() {
 
         void loadRequests()
         return () => controller.abort()
-    }, [refreshKey, setRequests])
+    }, [page, refreshKey, setRequests, view])
 
     const refreshRequests = useCallback(() => {
         setRefreshKey((current) => current + 1)
@@ -91,7 +120,8 @@ export default function LatestRequests() {
 
     if (requests.length === 0) {
         return (
-            <>
+            <div className="flex flex-col gap-4">
+                {view === "all" && <RequestsHeader view={view} />}
                 <EmptyRequests onCreateRequest={() => setIsCreateRequestOpen(true)} />
                 {isCreateRequestOpen && (
                     <CreateRequest
@@ -99,13 +129,13 @@ export default function LatestRequests() {
                         token={accessToken}
                     />
                 )}
-            </>
+            </div>
         )
     }
 
     return (
         <div className="flex flex-col gap-4">
-            <RequestsHeader />
+            <RequestsHeader view={view} />
             {requests.map((request) => {
                 const date = new Date(request.created_at)
                 const dateParts = Number.isNaN(date.getTime())
@@ -130,6 +160,33 @@ export default function LatestRequests() {
                     />
                 )
             })}
+            {view === "all" && pagination && pagination.totalPages > 1 && (
+                <nav
+                    aria-label="صفحات الطلبات"
+                    className="flex items-center justify-center gap-4 pt-2"
+                    dir="rtl"
+                >
+                    <button
+                        className="rounded-xl border border-stroke px-4 py-2 text-primary transition hover:bg-state-color-blue disabled:cursor-not-allowed disabled:opacity-50"
+                        disabled={!pagination.hasPreviousPage || isLoading}
+                        onClick={() => setPage((current) => Math.max(1, current - 1))}
+                        type="button"
+                    >
+                        السابق
+                    </button>
+                    <span aria-live="polite" className="text-sm text-grey">
+                        صفحة {page} من {pagination.totalPages}
+                    </span>
+                    <button
+                        className="rounded-xl border border-stroke px-4 py-2 text-primary transition hover:bg-state-color-blue disabled:cursor-not-allowed disabled:opacity-50"
+                        disabled={!pagination.hasNextPage || isLoading}
+                        onClick={() => setPage((current) => current + 1)}
+                        type="button"
+                    >
+                        التالي
+                    </button>
+                </nav>
+            )}
         </div>
     )
 }

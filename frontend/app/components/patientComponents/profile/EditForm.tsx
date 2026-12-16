@@ -99,7 +99,7 @@ export default function EditForm({editData, setEditData, setModify}
                 </button>
                 <button
                     aria-describedby="edit-profile-save-note"
-                    className=" rounded-xl bg-primary px-5 py-3 font-bold text-white opacity-50"
+                    className=" rounded-xl bg-primary px-5 py-3 font-bold cursor-pointer hover:opacity-65 transition-all text-white"
                     type="submit"
                 >
                     حفظ التغييرات

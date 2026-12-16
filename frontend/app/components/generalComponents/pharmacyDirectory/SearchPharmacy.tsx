@@ -1,15 +1,31 @@
 "use client"
 
 import Image from "next/image"
+import { useState } from "react"
 import settingsIcon from "@/app/Icons/settings.svg"
+import type { PharmacySort } from "./types"
 
 export default function SearchPharmacy({
     value,
     onChange,
+    sort,
+    onSortChange,
+    isLocating,
 }: {
     value: string
     onChange: (value: string) => void
+    sort: PharmacySort
+    onSortChange: (sort: PharmacySort) => void
+    isLocating: boolean
 }) {
+    const [filtersOpen, setFiltersOpen] = useState(false)
+    const sortOptions: { value: PharmacySort; label: string }[] = [
+        { value: "nearest", label: "الأقرب" },
+        { value: "latest", label: "الأحدث" },
+        { value: "farthest", label: "الأبعد" },
+        { value: "oldest", label: "الأقدم" },
+    ]
+
     return (
         <div className="flex flex-col gap-2">
             <label
@@ -47,15 +63,57 @@ export default function SearchPharmacy({
                     value={value}
                 />
             </label>
-            <div className="flex justify-start" dir="ltr">
-                <Image
-                    alt=""
-                    aria-hidden="true"
-                    className="h-5 w-5"
-                    height={20}
-                    src={settingsIcon}
-                    width={20}
-                />
+            <div className="flex flex-col items-start gap-2" dir="rtl">
+                <button
+                    aria-expanded={filtersOpen}
+                    aria-controls="pharmacy-sort-options"
+                    className="flex items-center gap-2 rounded-lg px-2 py-1 text-sm font-medium text-primary transition hover:bg-state-color-blue"
+                    onClick={() => setFiltersOpen((open) => !open)}
+                    type="button"
+                >
+                    <Image
+                        alt=""
+                        aria-hidden="true"
+                        className="h-5 w-5"
+                        height={20}
+                        src={settingsIcon}
+                        width={20}
+                    />
+                    {isLocating ? "جارٍ تحديد موقعك..." : "التصفية والترتيب"}
+                </button>
+                {filtersOpen && (
+                    <div
+                        className="grid w-full grid-cols-2 gap-2 rounded-xl border border-stroke bg-white p-3 sm:w-auto"
+                        id="pharmacy-sort-options"
+                        role="group"
+                        aria-label="ترتيب الصيدليات"
+                    >
+                        {sortOptions.map((option) => {
+                            const requiresLocation =
+                                option.value === "nearest" || option.value === "farthest"
+
+                            return (
+                                <button
+                                    aria-pressed={sort === option.value}
+                                    className={`rounded-lg px-4 py-2 text-sm font-medium transition disabled:cursor-wait disabled:opacity-60 ${
+                                        sort === option.value
+                                            ? "bg-primary text-white"
+                                            : "bg-background text-primary hover:bg-state-color-blue"
+                                    }`}
+                                    disabled={isLocating && requiresLocation}
+                                    key={option.value}
+                                    onClick={() => {
+                                        onSortChange(option.value)
+                                        setFiltersOpen(false)
+                                    }}
+                                    type="button"
+                                >
+                                    {option.label}
+                                </button>
+                            )
+                        })}
+                    </div>
+                )}
             </div>
         </div>
     )

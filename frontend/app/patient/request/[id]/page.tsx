@@ -105,6 +105,7 @@ function RequestContent() {
                 title={request.name ?? "طلب دواء من صورة"}
                 date={new Date(request.created_at)}
                 status={request.status === "completed"}
+                image={request.image}
             />
             <Responses key={request.id} responses={request.responses} />
         </div>

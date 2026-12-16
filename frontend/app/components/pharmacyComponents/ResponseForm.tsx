@@ -55,13 +55,21 @@ function SwapIcon() {
     )
 }
 
-export default function ResponseForm({setRespond, request_id} : {setRespond: Dispatch<SetStateAction<boolean>>, request_id : string | number}) {
+export default function ResponseForm({
+    setRespond,
+    request_id,
+    onResponseCreated,
+}: {
+    setRespond: Dispatch<SetStateAction<boolean>>
+    request_id: string | number
+    onResponseCreated: () => void
+}) {
     const [responseData, setResponseData] = useState<ResponseData>({
         packageType: 'box',
         quantity: 1,
         equivalent: '',
         price: 48,
-        showEquivalent: true,
+        showEquivalent: false,
         note: '',
     })
     const [loading, setLoading] = useState(false);
@@ -93,6 +101,7 @@ export default function ResponseForm({setRespond, request_id} : {setRespond: Dis
 
             toast.success(result.message || 'تم إرسال العرض بنجاح')
             setRespond(false)
+            onResponseCreated()
         } catch (error) {
             const message = error instanceof Error ? error.message : 'تعذر إرسال العرض.'
             toast.error(message)
