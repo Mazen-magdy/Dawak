@@ -1,12 +1,12 @@
 import express from "express";
-import { 
-    patientSignup, 
-    pharmacySignup, 
+import {
+    patientSignup,
+    pharmacySignup,
     verifySignupOtp,
-    login, 
-    forgetPassword, 
-    verifyOtp, 
-    resetPassword 
+    login,
+    forgetPassword,
+    verifyOtp,
+    resetPassword
 } from "../Controllers/authController.js";
 
 const authRouter = express.Router();
@@ -19,7 +19,7 @@ authRouter.post("/pharmacy/signup", pharmacySignup);
 authRouter.post("/verify-signup-otp", verifySignupOtp);
 
 // Login for both patients and pharmacies
-authRouter.post("/patient/login", login);
+authRouter.post("/login", login);
 
 // Forget Password, Verify OTP, and Reset Password for both patients and pharmacies
 authRouter.post("/forget-password", forgetPassword);
