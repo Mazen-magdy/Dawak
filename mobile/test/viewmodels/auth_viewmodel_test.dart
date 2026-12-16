@@ -253,6 +253,163 @@ void main() {
     expect(sessionStorage.userId, isNull);
     expect(sessionStorage.userType, isNull);
   });
+
+  test(
+    'password recovery sends email and verifies OTP to return access token',
+    () async {
+      final requests = <http.Request>[];
+      final client = MockClient((request) async {
+        requests.add(request);
+        return http.Response(
+          jsonEncode({
+            'success': true,
+            'message': 'Verified.',
+            'session': {'access_token': 'recovery-access-token'},
+          }),
+          200,
+        );
+      });
+      final viewModel = AuthViewModel(api: BaseApi(client: client));
+      addTearDown(viewModel.dispose);
+
+      final requestResult = await viewModel.requestPasswordReset(
+        email: ' patient@example.com ',
+      );
+      final verifyResult = await viewModel.verifyPasswordResetOtp(
+        email: ' patient@example.com ',
+        otp: '123456',
+      );
+
+      expect(requests[0].url.path, '/auth/forget-password');
+      expect(jsonDecode(requests[0].body), {'email': 'patient@example.com'});
+      expect(requestResult.isSuccess, isTrue);
+      expect(requests[1].url.path, '/auth/verify-otp');
+      expect(jsonDecode(requests[1].body), {
+        'email': 'patient@example.com',
+        'otp': '123456',
+      });
+      expect(verifyResult.isSuccess, isTrue);
+      expect(verifyResult.accessToken, 'recovery-access-token');
+    },
+  );
+
+  test('reset password sends verified access token and new password', () async {
+    final client = MockClient((request) async {
+      expect(request.url.path, '/auth/reset-password');
+      expect(request.method, 'POST');
+      expect(jsonDecode(request.body), {
+        'access_token': 'recovery-access-token',
+        'new_password': 'NewPassword123!',
+        'confirm_password': 'NewPassword123!',
+      });
+      return http.Response(
+        jsonEncode({'success': true, 'message': 'Password changed.'}),
+        200,
+      );
+    });
+    final viewModel = AuthViewModel(api: BaseApi(client: client));
+    addTearDown(viewModel.dispose);
+
+    final result = await viewModel.resetPassword(
+      accessToken: 'recovery-access-token',
+      newPassword: 'NewPassword123!',
+      confirmPassword: 'NewPassword123!',
+    );
+
+    expect(result.isSuccess, isTrue);
+    expect(result.message, 'Password changed.');
+  });
+
+  test(
+    'OTP verification rejects a successful response without access token',
+    () async {
+      final client = MockClient((_) async {
+        return http.Response(
+          jsonEncode({'success': true, 'message': 'Verified.'}),
+          200,
+        );
+      });
+      final viewModel = AuthViewModel(api: BaseApi(client: client));
+      addTearDown(viewModel.dispose);
+
+      final result = await viewModel.verifyPasswordResetOtp(
+        email: 'patient@example.com',
+        otp: '123456',
+      );
+
+      expect(result.isSuccess, isFalse);
+      expect(result.failure, PasswordRecoveryFailure.invalidResponse);
+    },
+  );
+
+  test(
+    'verifySignupOtp sends email and otp to /auth/verify-signup-otp and returns response model',
+    () async {
+      final client = MockClient((request) async {
+        expect(request.url.path, '/auth/verify-signup-otp');
+        expect(request.method, 'POST');
+        expect(jsonDecode(request.body), {
+          'email': 'patient@example.com',
+          'otp': '123456',
+        });
+        return http.Response(
+          jsonEncode({
+            'success': true,
+            'message': 'تم تأكيد البريد الإلكتروني وتفعيل الحساب بنجاح.',
+            'user': {
+              'id': 'user-uuid',
+              'email': 'patient@example.com',
+            },
+            'session': {
+              'access_token': 'ACCESS_TOKEN',
+              'refresh_token': 'REFRESH_TOKEN',
+              'token_type': 'bearer',
+            },
+          }),
+          200,
+          headers: {'content-type': 'application/json; charset=utf-8'},
+        );
+      });
+      final viewModel = AuthViewModel(api: BaseApi(client: client));
+      addTearDown(viewModel.dispose);
+
+      final result = await viewModel.verifySignupOtp(
+        email: ' patient@example.com ',
+        otp: '123456',
+      );
+
+      expect(result.isSuccess, isTrue);
+      expect(result.message, 'تم تأكيد البريد الإلكتروني وتفعيل الحساب بنجاح.');
+      expect(result.response?.user?.id, 'user-uuid');
+      expect(result.response?.user?.email, 'patient@example.com');
+      expect(result.response?.session?.accessToken, 'ACCESS_TOKEN');
+      expect(result.response?.session?.refreshToken, 'REFRESH_TOKEN');
+      expect(result.response?.session?.tokenType, 'bearer');
+    },
+  );
+
+  test('verifySignupOtp handles failure response correctly', () async {
+    final client = MockClient((_) async {
+      return http.Response(
+        jsonEncode({
+          'success': false,
+          'message': 'رمز التحقق غير صحيح.',
+        }),
+        400,
+        headers: {'content-type': 'application/json; charset=utf-8'},
+      );
+    });
+    final viewModel = AuthViewModel(api: BaseApi(client: client));
+    addTearDown(viewModel.dispose);
+
+    final result = await viewModel.verifySignupOtp(
+      email: 'patient@example.com',
+      otp: '000000',
+    );
+
+    expect(result.isSuccess, isFalse);
+    expect(result.message, 'رمز التحقق غير صحيح.');
+  });
 }
 
 class _MemoryAuthSessionStorage implements AuthSessionStorage {

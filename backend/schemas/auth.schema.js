@@ -1,8 +1,26 @@
 import {z} from 'zod'
 
+//غير مستخدمين 
+export const patientSignupSchema = z.object({
+    name: z.string().min(2).max(100),
+    email: z.string().email("البريد الإلكتروني غير صحيح"),
+    phone: z.string().regex(/^[0-9]{10}$/, "رقم الهاتف غير صحيح"),
+    password: z.string().min(8, "Password must be at least 8 characters")
+})
+
+export const pharmacySignupSchema = z.object({
+    name: z.string().min(2).max(100),
+    email: z.string().email("البريد الإلكتروني غير صحيح"),
+    phone: z.string().regex(/^[0-9]{10}$/, "رقم الهاتف غير صحيح"),
+    password: z.string().min(8, "Password must be at least 8 characters"),
+})
+
+/*******/
+
+
 export const signinSchema = z.object({
     email : z.string().email("البريد الإلكتروني غير صحيح"),
-    password : z.string()
+    password : z.string().min(8, "Password must be at least 8 characters")
 })
 
 
