@@ -1,20 +1,22 @@
 //Signup with email
 
-import { signinSchema, forgotPasswordSchema, verifyOtpSchema, resetPasswordSchema } from '../schemas/auth.schema.js';
-
+import {
+    signinSchema,
+    forgotPasswordSchema,
+    verifyOtpSchema,
+    resetPasswordSchema,
+} from "../schemas/auth.schema.js";
 
 import { createClient } from "@supabase/supabase-js";
 
-
 export const supabaseAuth = createClient(
     process.env.SUPABASE_URL,
-    process.env.SUPABASE_SERVICE_ROLE_KEY
+    process.env.SUPABASE_SERVICE_ROLE_KEY,
 );
 
 //Patient Signup
 
-export const signup = async (req, res) => {
-
+export const patientSignup = async (req, res) => {
     try {
         console.log("Signup request body:", req.body);
         const { fullName, email, phone, password } = req.body;
@@ -26,7 +28,6 @@ export const signup = async (req, res) => {
             });
         }
 
-
         const { data, error } = await supabaseAuth.auth.signUp({
             email,
             password,
@@ -34,11 +35,10 @@ export const signup = async (req, res) => {
                 data: {
                     full_name: fullName,
                     phone: phone,
-                    account_type: "patient"
+                    account_type: "patient",
                 },
             },
         });
-
 
         if (error) {
             return res.status(400).json({
@@ -48,21 +48,18 @@ export const signup = async (req, res) => {
         }
 
         const { data: updatedUser, error: metadataError } =
-            await supabaseAuth.auth.admin.updateUserById(
-                data.user.id,
-                {
-                    user_metadata: {
-                        account_type: "patient"
-                    }
-                }
-            );
+            await supabaseAuth.auth.admin.updateUserById(data.user.id, {
+                app_metadata: {
+                    account_type: "patient",
+                },
+            });
 
         if (metadataError) {
             console.error("Metadata update error:", metadataError);
 
             return res.status(500).json({
                 success: false,
-                message: "Failed to save account type."
+                message: "Failed to save account type.",
             });
         }
 
@@ -80,11 +77,7 @@ export const signup = async (req, res) => {
             message: "Internal server error.",
         });
     }
-
-
-
-}
-
+};
 
 //Pharmacy Signup
 
@@ -98,7 +91,7 @@ export const pharmacySignup = async (req, res) => {
             email,
             phone,
             password,
-            legal_docs
+            legal_docs,
         } = req.body;
 
         // Validate required fields
@@ -109,11 +102,13 @@ export const pharmacySignup = async (req, res) => {
             !phone ||
             !address ||
             latitude == null ||
-            longitude == null || !legal_docs
+            longitude == null ||
+            !legal_docs
         ) {
             return res.status(400).json({
                 success: false,
-                message: "Pharmacy name, address, latitude, longitude, email, password, legal_docs, and phone are required."
+                message:
+                    "Pharmacy name, address, latitude, longitude, email, password, legal_docs, and phone are required.",
             });
         }
 
@@ -124,12 +119,14 @@ export const pharmacySignup = async (req, res) => {
         if (
             !Number.isFinite(lat) ||
             !Number.isFinite(lng) ||
-            lat < -90 || lat > 90 ||
-            lng < -180 || lng > 180
+            lat < -90 ||
+            lat > 90 ||
+            lng < -180 ||
+            lng > 180
         ) {
             return res.status(400).json({
                 success: false,
-                message: "Invalid latitude or longitude."
+                message: "Invalid latitude or longitude.",
             });
         }
 
@@ -145,31 +142,25 @@ export const pharmacySignup = async (req, res) => {
                     longitude: lng,
                     phone: phone,
                     legal_docs: legal_docs,
-                    account_type: "pharmacy"
-                }
-            }
+                    account_type: "pharmacy",
+                },
+            },
         });
 
         if (error) {
             return res.status(400).json({
                 success: false,
-                message: error.message
+                message: error.message,
             });
         }
 
-        // Update the pharmacy account type in both metadata objects
+        // Update the pharmacy account type in app metadata objects
         const { data: updatedUser, error: metadataError } =
-            await supabaseAuth.auth.admin.updateUserById(
-                data.user.id,
-                {
-                    user_metadata: {
-                        account_type: "pharmacy"
-                    },
-                    app_metadata: {
-                        account_type: "pharmacy"
-                    }
-                }
-            );
+            await supabaseAuth.auth.admin.updateUserById(data.user.id, {
+                app_metadata: {
+                    account_type: "pharmacy",
+                },
+            });
 
         // Handle metadata update errors
         if (metadataError) {
@@ -177,7 +168,7 @@ export const pharmacySignup = async (req, res) => {
 
             return res.status(500).json({
                 success: false,
-                message: "Failed to save account type."
+                message: "Failed to save account type.",
             });
         }
 
@@ -185,66 +176,10 @@ export const pharmacySignup = async (req, res) => {
             success: true,
             message: "Pharmacy signup successful. Check your email for verification.",
             user: data.user,
-            session: data.session
-        });
-
-    } catch (error) {
-        console.error("Pharmacy signup error:", error);
-
-        return res.status(500).json({
-            success: false,
-            message: "Internal server error."
-        });
-    }
-};
-
-
-
-
-
-// Login with email and password for both patients and pharmacies
-
-export const login = async (req, res) => {
-    const result = signinSchema.safeParse(req.body);
-    console.log(result.data);
-    if (result.success == 0) // validate if they are already sent or not
-    {
-        return res.status(400).json({
-            message: "invaild incoming data",
-            success: false,
-        })
-    }
-    try {
-        const { email, password } = result.data;
-
-        if (!email || !password) {  // validate if they are empty or not 
-            return res.status(400).json({
-                success: false,
-                message: "Email and password are required.",
-            });
-        }
-
-        const { data, error } = await supabaseAuth.auth.signInWithPassword({
-            email,
-            password,
-        });
-
-        if (error) {
-            return res.status(401).json({
-                success: false,
-                message: error.message,
-            });
-        }
-
-        return res.status(200).json({
-            success: true,
-            message: "Login successful.",
-            user: data.user,
             session: data.session,
         });
-
     } catch (error) {
-        console.error("Login error:", error);
+        console.error("Pharmacy signup error:", error);
 
         return res.status(500).json({
             success: false,
@@ -253,7 +188,159 @@ export const login = async (req, res) => {
     }
 };
 
-//export { login };
+// Verify Signup OTP for both patients and pharmacies
+
+export const verifySignupOtp = async (req, res) => {
+    try {
+        const { email, otp } = req.body;
+
+        console.log("Signup OTP verification started.");
+
+        // Validate request data
+        const result = verifyOtpSchema.safeParse({ email, otp });
+
+        if (!result.success) {
+            console.warn("Invalid signup OTP verification data.");
+
+            return res.status(400).json({
+                success: false,
+                message: "البريد الإلكتروني أو كود التحقق غير صحيح.",
+                errors: result.error.issues,
+            });
+        }
+
+        // Verify OTP through Supabase
+        const { data, error } = await supabaseAuth.auth.verifyOtp({
+            email,
+            token: otp,
+            type: "email",
+        });
+
+        if (error) {
+            console.error("Signup OTP verification failed:", error.message);
+
+            return res.status(400).json({
+                success: false,
+                message: "كود التحقق غير صحيح أو منتهي الصلاحية.",
+            });
+        }
+
+        // Get account type from trusted app metadata
+        const accountType = data.user.user_metadata?.account_type;
+        console.log("Account type from metadata:", accountType);
+        // Determine the target table based on account type
+        let tableName;
+
+        if (accountType === "patient") {
+            tableName = "patient";
+        } else if (accountType === "pharmacy") {
+            tableName = "pharmacy";
+        } else {
+            console.error("Invalid account type after OTP verification.");
+
+            return res.status(400).json({
+                success: false,
+                message: "Invalid account type.",
+            });
+        }
+        console.log("Target table for account activation:", tableName);
+        // Activate the account after successful OTP verification
+        const { error: updateError } = await req.supabase
+            .from(tableName)
+            .update({ status: "active" })
+            .eq("id", data.user.id);
+
+        if (updateError) {
+            console.error("Account activation failed:", updateError);
+
+            return res.status(500).json({
+                success: false,
+                message: "Email verified, but account activation failed.",
+            });
+        }
+
+        console.log(`${accountType} account activated successfully.`);
+
+        console.log("Signup OTP verification completed successfully.");
+
+        return res.status(200).json({
+            success: true,
+            message: "تم تأكيد البريد الإلكتروني بنجاح.",
+            session: data.session,
+        });
+    } catch (error) {
+        console.error("Unexpected error in verifySignupOtp:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "حدث خطأ في السيرفر، حاول مرة أخرى.",
+        });
+    }
+};
+
+// Login with email and password for both patients and pharmacies
+
+export const login = async (req, res) => {
+    try {
+        console.log("Login request received.");
+
+        // Validate incoming data using Zod schema
+        const result = signinSchema.safeParse(req.body);
+
+        if (!result.success) {
+            console.warn("Login failed: Invalid incoming data.");
+
+            return res.status(400).json({
+                success: false,
+                message: "Invalid incoming data.",
+                errors: result.error.issues,
+            });
+        }
+
+        const { email, password } = result.data;
+
+        // Authenticate user through Supabase
+        const { data, error } = await supabaseAuth.auth.signInWithPassword({
+            email,
+            password,
+        });
+
+        // Handle authentication errors
+        if (error) {
+            console.error("Login failed:", error.message);
+
+            // Reject users whose email has not been verified
+            if (error.code === "email_not_confirmed") {
+                return res.status(403).json({
+                    success: false,
+                    message: "Please verify your email before logging in.",
+                });
+            }
+
+            return res.status(401).json({
+                success: false,
+                message: "Invalid email or password.",
+            });
+        }
+
+        console.log("Login successful.");
+
+        // Return authenticated user and session
+        return res.status(200).json({
+            success: true,
+            message: "Login successful.",
+            user: data.user,
+            session: data.session,
+        });
+    } catch (error) {
+        console.error("Unexpected error in login:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Internal server error.",
+        });
+    }
+};
 
 // Forget Password
 
@@ -268,35 +355,33 @@ export const forgetPassword = async (req, res) => {
             return res.status(400).json({
                 success: false,
                 message: " البريد الإلكتروني غير صحيح",
-                errors: result.error.issues
+                errors: result.error.issues,
             });
         }
 
         const { error } = await supabaseAuth.auth.resetPasswordForEmail(
-            result.data.email
+            result.data.email,
         );
 
         if (error) {
             console.error("Supabase Error:", error);
             return res.status(400).json({
                 success: false,
-                message: "حدث خطأ أثناء إرسال كود التحقق."
+                message: "حدث خطأ أثناء إرسال كود التحقق.",
             });
         }
         return res.status(200).json({
             success: true,
-            message: "تم إرسال كود التحقق إلى بريدك الإلكتروني."
+            message: "تم إرسال كود التحقق إلى بريدك الإلكتروني.",
         });
-
     } catch (error) {
         console.error("Error in forgetPassword: ", error);
         return res.status(500).json({
             success: false,
-            message: "حدث خطأ في السيرفر، حاول مرة أخرى."
+            message: "حدث خطأ في السيرفر، حاول مرة أخرى.",
         });
-    };
-}
-
+    }
+};
 
 export const verifyOtp = async (req, res) => {
     try {
@@ -307,40 +392,37 @@ export const verifyOtp = async (req, res) => {
         if (!result.success) {
             return res.status(400).json({
                 success: false,
-                message: "البريد الإلكتروني أو كود التحقق غير صحيح",
-                errors: result.error.issues
+                message: "الربيد الإلكتروني أو كود التحقق غير صحيح",
+                errors: result.error.issues,
             });
         }
 
         const { data, error } = await supabaseAuth.auth.verifyOtp({
             email,
             token: otp,
-            type: "recovery"
+            type: "recovery",
         });
 
         if (error) {
             console.error("Supabase Error:", error);
             return res.status(400).json({
                 success: false,
-                message: "كود التحقق غير صحيح أو منتهي الصلاحية."
+                message: "كود التحقق غير صحيح أو منتهي الصلاحية.",
             });
         }
         return res.status(200).json({
             success: true,
             message: "تم التحقق من كود التحقق بنجاح.",
-            session: data.session
+            session: data.session,
         });
-
     } catch (error) {
         console.error("Error in verifyOtpSchema: ", error);
         return res.status(500).json({
             success: false,
-            message: "حدث خطأ في السيرفر، حاول مرة أخرى."
+            message: "حدث خطأ في السيرفر، حاول مرة أخرى.",
         });
     }
 };
-
-
 
 export const resetPassword = async (req, res) => {
     try {
@@ -355,7 +437,7 @@ export const resetPassword = async (req, res) => {
             return res.status(400).json({
                 success: false,
                 message: "بيانات إعادة تعيين كلمة المرور غير صحيحة.",
-                errors: result.error.issues
+                errors: result.error.issues,
             });
         }
 
@@ -369,12 +451,12 @@ export const resetPassword = async (req, res) => {
         if (error || !data.user) {
             console.error(
                 "[Reset Password] Token verification failed:",
-                error?.message
+                error?.message,
             );
 
             return res.status(401).json({
                 success: false,
-                message: "جلسة المستخدم غير صالحة."
+                message: "جلسة المستخدم غير صالحة.",
             });
         }
 
@@ -385,20 +467,22 @@ export const resetPassword = async (req, res) => {
         // Update user password
         console.log("[Reset Password] Updating password.");
 
-        const { error: updateError } =
-            await supabaseAuth.auth.admin.updateUserById(userId, {
-                password: new_password
-            });
+        const { error: updateError } = await supabaseAuth.auth.admin.updateUserById(
+            userId,
+            {
+                password: new_password,
+            },
+        );
 
         if (updateError) {
             console.error(
                 "[Reset Password] Password update failed:",
-                updateError.message
+                updateError.message,
             );
 
             return res.status(400).json({
                 success: false,
-                message: "تعذر تغيير كلمة المرور."
+                message: "تعذر تغيير كلمة المرور.",
             });
         }
 
@@ -406,15 +490,14 @@ export const resetPassword = async (req, res) => {
 
         return res.status(200).json({
             success: true,
-            message: "تم تغيير كلمة المرور بنجاح."
+            message: "تم تغيير كلمة المرور بنجاح.",
         });
-
     } catch (error) {
         console.error("[Reset Password] Server error:", error.message);
 
         return res.status(500).json({
             success: false,
-            message: "حدث خطأ في السيرفر، حاول مرة أخرى."
+            message: "حدث خطأ في السيرفر، حاول مرة أخرى.",
         });
     }
 };

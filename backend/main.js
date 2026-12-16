@@ -12,7 +12,6 @@ import patientRouter from "./routers/patient.router.js";
 import pharmacyRouter from "./routers/pharmacy.router.js";
 import requestRouter from "./routers/requests.router.js";
 import getUserData from "./Controllers/getUserData.js";
-import { signup, login } from "./Controllers/authController.js";
 import { dataListsRouter, dataListsPublicRouter } from "./routers/datalists.router.js";
 
 const app = express();
@@ -148,9 +147,6 @@ Patient:
 
 */
 
-//Patient Signup
-app.post("/auth/patient/signup", signup);
-app.post("/auth/login", login);
 
 
 /*
