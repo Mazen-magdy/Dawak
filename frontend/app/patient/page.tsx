@@ -1,4 +1,5 @@
 import { Suspense } from "react"
+import { redirect } from "next/navigation"
 import Hook from "../components/patientComponents/Hook"
 import Actions from "../components/patientComponents/Actions"
 import PatientInteractions from "../components/patientComponents/PatientInteractions"
@@ -13,6 +14,9 @@ import { cookies } from "next/headers";
 async function PatientContent() {
     const userData = await getUserData();
     const token = (await cookies()).get("access-token")?.value;
+    if (!token) {
+        redirect("/login")
+    }
 
     return <div>
         <div className="p-5 py-24 flex flex-col gap-5 items-center *:w-full">
