@@ -10,15 +10,42 @@ export default function SignupOtpVerification({ email }: { email: string }) {
     const router = useRouter()
     const [otp, setOtp] = useState("")
     const [errorMessage, setErrorMessage] = useState("")
+    const [successMessage, setSuccessMessage] = useState("")
     const [isLoading, setIsLoading] = useState(false)
+    const [isResending, setIsResending] = useState(false)
     const [isVerified, setIsVerified] = useState(false)
-    async function resend(e : FormEvent<HTMLFormElement>){
-        e.preventDefault();
-        const res = await fetch()
+
+    async function resend() {
+        setErrorMessage("")
+        setSuccessMessage("")
+        setIsResending(true)
+
+        try {
+            const response = await fetch("/api/auth/resend-signup-otp", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ email }),
+            })
+            const result = await response.json() as AuthApiResponse
+
+            if (!response.ok || !result.success) {
+                setErrorMessage(result.message || "تعذر إعادة إرسال رمز التحقق.")
+                return
+            }
+
+            setOtp("")
+            setSuccessMessage(result.message || "تم إرسال رمز تحقق جديد إلى بريدك الإلكتروني.")
+        } catch {
+            setErrorMessage("تعذر الاتصال بالخادم. حاول مرة أخرى.")
+        } finally {
+            setIsResending(false)
+        }
     }
+
     async function verifyEmail(event: FormEvent<HTMLFormElement>) {
         event.preventDefault()
         setErrorMessage("")
+        setSuccessMessage("")
 
         if (otp.length !== 6) {
             setErrorMessage("أدخل رمز التحقق المكوّن من 6 أرقام.")
@@ -98,15 +125,25 @@ export default function SignupOtpVerification({ email }: { email: string }) {
 
                 <button
                     className="h-12 w-full rounded-xl bg-primary font-bold text-white transition hover:bg-accent-3 disabled:cursor-wait disabled:opacity-60"
-                    disabled={isLoading}
+                    disabled={isLoading || isResending}
                     type="submit"
                 >
                     {isLoading ? "جارٍ التحقق..." : "تحقق وفعّل الحساب"}
                 </button>
+                {successMessage && (
+                    <p className="text-center text-sm text-primary" role="status">
+                        {successMessage}
+                    </p>
+                )}
                 <div className="flex flex-row flex-row-reverse items-center justify-end gap-3">
-                    <button className="cursor-pointer"
+                    <button
+                        className="cursor-pointer disabled:cursor-wait disabled:opacity-60"
+                        disabled={isResending || isLoading}
                         onClick={resend}
-                    >إعادة إرسال </button >
+                        type="button"
+                    >
+                        {isResending ? "جارٍ إعادة الإرسال..." : "إعادة إرسال"}
+                    </button>
                     <p> لم يصلك الرمز؟ </p> 
                 </div>
                 <Link href="/login"><p>تراجع تسجيل الدخول</p></Link>
