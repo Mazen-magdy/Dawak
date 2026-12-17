@@ -26,7 +26,7 @@ type LoginResponse = {
     message?: string
     code?: string
     user?: {
-        app_metadata?: { account_type?: string }
+        user_metadata?: { account_type?: string }
     }
 }
 
@@ -168,7 +168,7 @@ const router = useRouter();
                 return
             }
 
-            const accountType = result.user?.app_metadata?.account_type
+            const accountType = result.user?.user_metadata?.account_type
             if (accountType === "pharmacy") {
                 router.push("/pharmacy")
             } else if (accountType === "patient") {
