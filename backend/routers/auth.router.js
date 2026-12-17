@@ -1,7 +1,9 @@
 import express from "express";
-import {
-    patientSignup,
-    pharmacySignup,
+
+import { 
+    patientSignup, 
+    pharmacySignup, 
+    resendSignupOtp,
     verifySignupOtp,
     login,
     forgetPassword,
@@ -14,6 +16,9 @@ const authRouter = express.Router();
 // Patient & Pharmacy Signup
 authRouter.post("/patient/signup", patientSignup);
 authRouter.post("/pharmacy/signup", pharmacySignup);
+
+// Resend Signup OTP
+authRouter.post("/resend-signup-otp", resendSignupOtp);
 
 // Verify Signup OTP for both patients and pharmacies
 authRouter.post("/verify-signup-otp", verifySignupOtp);

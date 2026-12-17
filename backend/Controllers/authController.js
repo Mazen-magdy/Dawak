@@ -9,16 +9,40 @@ import {
 
 import { createClient } from "@supabase/supabase-js";
 
+// Create a Supabase client using the service role key for server-side operations
+
 export const supabaseAuth = createClient(
     process.env.SUPABASE_URL,
     process.env.SUPABASE_SERVICE_ROLE_KEY,
 );
 
-//Patient Signup
+// Function to create a Supabase client with the provided access token
+
+export const getUserSupabase = (accessToken) => {
+    return createClient(
+        process.env.SUPABASE_URL,
+        process.env.SUPABASE_ANON_KEY,
+        {
+            global: {
+                headers: {
+                    Authorization: `Bearer ${accessToken}`
+                }
+            },
+            auth: {
+                autoRefreshToken: false,
+                persistSession: false
+            }
+        }
+    );
+};
+
+
+// Patient Signup
 
 export const patientSignup = async (req, res) => {
     try {
         console.log("Signup request body:", req.body);
+
         const { fullName, email, phone, password } = req.body;
 
         if (!email || !password || !fullName || !phone) {
@@ -47,7 +71,7 @@ export const patientSignup = async (req, res) => {
             });
         }
 
-        const { data: updatedUser, error: metadataError } =
+        const { error: metadataError } =
             await supabaseAuth.auth.admin.updateUserById(data.user.id, {
                 app_metadata: {
                     account_type: "patient",
@@ -65,10 +89,11 @@ export const patientSignup = async (req, res) => {
 
         return res.status(201).json({
             success: true,
-            message: "Signup successful. Check your email for verification.",
+            message: "تم إنشاء الحساب بنجاح. تحقق من بريدك الإلكتروني لتأكيد الحساب.",
             user: data.user,
             session: data.session,
         });
+
     } catch (error) {
         console.error("Signup error:", error);
 
@@ -188,6 +213,46 @@ export const pharmacySignup = async (req, res) => {
     }
 };
 
+
+// Resend Signup OTP for both patients and pharmacies
+export const resendSignupOtp = async (req, res) => {
+    try {
+        const { email } = req.body;
+
+        console.log("Resending signup OTP started.");
+
+        const { error } = await supabaseAuth.auth.resend({
+            type: "signup",
+            email
+        });
+
+        if (error) {
+            console.error("Resending signup OTP failed:", error.message);
+
+            return res.status(400).json({
+                success: false,
+                message: "تعذر إعادة إرسال رمز التحقق، حاول مرة أخرى."
+            });
+        }
+
+        console.log("Signup OTP resent successfully.");
+
+        return res.status(200).json({
+            success: true,
+            message: "تم إعادة إرسال رمز التحقق إلى بريدك الإلكتروني."
+        });
+
+    } catch (error) {
+        console.error("Unexpected error in resendSignupOtp:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "حدث خطأ في السيرفر، حاول مرة أخرى."
+        });
+    }
+};
+
+
 // Verify Signup OTP for both patients and pharmacies
 
 export const verifySignupOtp = async (req, res) => {
@@ -278,6 +343,7 @@ export const verifySignupOtp = async (req, res) => {
     }
 };
 
+
 // Login with email and password for both patients and pharmacies
 
 export const login = async (req, res) => {
@@ -350,6 +416,7 @@ export const login = async (req, res) => {
     }
 };
 
+
 // Forget Password
 
 export const forgetPassword = async (req, res) => {
@@ -390,6 +457,9 @@ export const forgetPassword = async (req, res) => {
         });
     }
 };
+
+
+// Verify OTP for password recovery
 
 export const verifyOtp = async (req, res) => {
     try {
