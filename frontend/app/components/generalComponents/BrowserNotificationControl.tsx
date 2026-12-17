@@ -86,7 +86,7 @@ export default function BrowserNotificationControl() {
     return (
         <aside
             aria-labelledby="notification-consent-title"
-            className="fixed inset-x-4 bottom-4 z-[1300] mx-auto max-w-md rounded-2xl border border-stroke bg-white p-4 text-primary shadow-xl sm:inset-x-auto sm:right-6 sm:p-5"
+            className="fixed self-center inset-x-4 bottom-4 z-[1300] mx-auto max-w-md rounded-2xl border border-stroke bg-white p-4 text-primary shadow-xl sm:inset-x-auto sm:right-6 sm:p-5"
             dir="rtl"
         >
             <h2 className="font-bold" id="notification-consent-title">

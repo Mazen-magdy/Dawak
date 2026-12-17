@@ -9,28 +9,34 @@ import eyeIcon from "../../../Icons/signupIcons/eye_svgrepo.com.svg";
 
 type EditPasswordProps = {
     onClose: () => void;
+    endpoint?: string;
+    method?: "POST" | "PATCH";
+    accountLabel?: string;
 };
 
 const inputClassName =
     "mt-2 w-full rounded-xl border border-stroke bg-background px-4 py-3 text-left text-primary outline-none transition focus:border-accent focus:ring-4 focus:ring-accent/15";
 
-export default function EditPassword({ onClose }: EditPasswordProps) {
+export default function EditPassword({
+    onClose,
+    endpoint = "/api/pharmacy/changePassword",
+    method = "POST",
+    accountLabel = "حساب الصيدلية",
+}: EditPasswordProps) {
     const router = useRouter();
     const [currentPassword, setCurrentPassword] = useState("");
     const [newPassword, setNewPassword] = useState("");
     const [showCurrentPassword, setShowCurrentPassword] = useState(false);
     const [showNewPassword, setShowNewPassword] = useState(false);
     const [loading, setLoading] = useState(false);
-    const [error, setError] = useState("");
 
     async function handleSubmit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
         setLoading(true);
-        setError("");
 
         try {
-            const response = await fetch("/api/pharmacy/changePassword", {
-                method: "POST",
+            const response = await fetch(endpoint, {
+                method,
                 headers: {
                     "Content-Type": "application/json",
                 },
@@ -49,7 +55,6 @@ export default function EditPassword({ onClose }: EditPasswordProps) {
             const message = submitError instanceof Error
                 ? submitError.message
                 : "حدث خطأ أثناء تحديث كلمة المرور.";
-            setError(message);
             toast.error(message);
         } finally {
             setLoading(false);
@@ -64,7 +69,7 @@ export default function EditPassword({ onClose }: EditPasswordProps) {
             }}
         >
             <section
-                aria-labelledby="edit-pharmacy-password-title"
+                aria-labelledby="edit-profile-password-title"
                 aria-modal="true"
                 className="w-full max-w-lg overflow-hidden rounded-3xl bg-white text-primary shadow-2xl ring-1 ring-black/5"
                 dir="rtl"
@@ -75,11 +80,11 @@ export default function EditPassword({ onClose }: EditPasswordProps) {
                         <p className="mb-1 text-sm font-bold text-accent-3">
                             الأمان والخصوصية
                         </p>
-                        <h2 className="text-2xl font-bold" id="edit-pharmacy-password-title">
+                        <h2 className="text-2xl font-bold" id="edit-profile-password-title">
                             تعديل كلمة المرور
                         </h2>
                         <p className="mt-2 text-sm text-grey">
-                            أدخل كلمة المرور الحالية ثم اختر كلمة مرور جديدة.
+                            حدّث كلمة مرور {accountLabel} بإدخال كلمة المرور الحالية أولاً.
                         </p>
                     </div>
                     <button
@@ -93,14 +98,14 @@ export default function EditPassword({ onClose }: EditPasswordProps) {
                 </header>
 
                 <form className="space-y-5 p-5 sm:p-7" onSubmit={handleSubmit}>
-                    <label className="block text-sm font-bold text-grey-dark" htmlFor="pharmacy-current-password">
+                    <label className="block text-sm font-bold text-grey-dark" htmlFor="profile-current-password">
                         كلمة المرور الحالية
                         <div className="relative">
                             <input
                                 autoComplete="current-password"
                                 className={`${inputClassName} pr-12`}
                                 dir="ltr"
-                                id="pharmacy-current-password"
+                                id="profile-current-password"
                                 name="currentPassword"
                                 onChange={(event) => setCurrentPassword(event.target.value)}
                                 required
@@ -118,14 +123,14 @@ export default function EditPassword({ onClose }: EditPasswordProps) {
                         </div>
                     </label>
 
-                    <label className="block text-sm font-bold text-grey-dark" htmlFor="pharmacy-new-password">
+                    <label className="block text-sm font-bold text-grey-dark" htmlFor="profile-new-password">
                         كلمة المرور الجديدة
                         <div className="relative">
                             <input
                                 autoComplete="new-password"
                                 className={`${inputClassName} pr-12`}
                                 dir="ltr"
-                                id="pharmacy-new-password"
+                                id="profile-new-password"
                                 minLength={8}
                                 name="newPassword"
                                 onChange={(event) => setNewPassword(event.target.value)}
@@ -144,10 +149,6 @@ export default function EditPassword({ onClose }: EditPasswordProps) {
                             </button>
                         </div>
                     </label>
-
-                    {error && (
-                        <p className="text-sm text-error" role="alert">{error}</p>
-                    )}
 
                     <div className="flex flex-col-reverse gap-3 border-t border-stroke pt-5 sm:flex-row">
                         <button

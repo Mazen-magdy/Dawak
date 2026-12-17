@@ -309,6 +309,14 @@ export const login = async (req, res) => {
         if (error) {
             console.error("Login failed:", error.message);
 
+            if (error.code === "user_banned") {
+                return res.status(403).json({
+                    success: false,
+                    code: "account_disabled",
+                    message: "This account is disabled.",
+                });
+            }
+
             // Reject users whose email has not been verified
             if (error.code === "email_not_confirmed") {
                 return res.status(403).json({
