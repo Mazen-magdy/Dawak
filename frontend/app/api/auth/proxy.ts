@@ -2,6 +2,7 @@ import { NextResponse } from "next/server"
 
 type AuthEndpoint =
     | "forget-password"
+    | "resend-signup-otp"
     | "verify-otp"
     | "verify-signup-otp"
     | "reset-password"
