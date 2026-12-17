@@ -1,6 +1,10 @@
 import { NextResponse } from "next/server"
 
-type AuthEndpoint = "forget-password" | "verify-otp" | "reset-password"
+type AuthEndpoint =
+    | "forget-password"
+    | "verify-otp"
+    | "verify-signup-otp"
+    | "reset-password"
 
 export async function forwardAuthRequest(
     request: Request,

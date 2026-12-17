@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 
 export async function POST(request : Request){
     const credentials = await request.json();
@@ -16,7 +16,7 @@ export async function POST(request : Request){
         return NextResponse.json({
             ...payload, 
             status: false
-        })
+        }, { status: response.status })
 
     const token = payload.session?.access_token;
     const maxAge = payload.session?.expires_in;
@@ -27,7 +27,7 @@ export async function POST(request : Request){
             success: false,
             message: "Login response did not include a valid session.",
             status: 502 
-        })
+        }, { status: 502 })
     const Frontresponse = NextResponse.json({
         success: true,
         user: payload.user

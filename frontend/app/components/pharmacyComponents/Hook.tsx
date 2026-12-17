@@ -47,7 +47,7 @@ export default function Hook(userData : userData)
             <h1 className="p-0 !text-4xl">👋{userData.name} مرحباً</h1>
             {/* {userData.status == 'active'? <Connected /> : <Disconnected />}
              */}
-            <div aria-live="polite" className={`${TextColor} ${ContainterColor} rounded-2xl p-4 h-6 flex flex-row items-center justify-between gap-4 text-sm `}>
+            <div aria-live="polite" className={`${TextColor} ${ContainterColor}  rounded-2xl w-fit p-4 h-6 flex flex-row items-center justify-between gap-4 text-sm `}>
                 {connectionLabel}
                 <span className={`h-2.5 w-2.5 rounded-full ${connectionColor}`} />
             </div>

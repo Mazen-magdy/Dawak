@@ -1,6 +1,7 @@
 export type PharmacyData = {
     id: string
     name: string
+    description?: string | null
     image: string | null
     phone: string | null
     address: string | null

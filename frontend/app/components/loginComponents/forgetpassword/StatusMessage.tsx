@@ -9,11 +9,11 @@ export default function StatusMessage({
 
     return (
         <p
-            className={`rounded-lg px-4 py-3 text-sm ${
+            className={`rounded-lg! px-4! py-3! text-sm! text-center w-fit! ${
                 variant === "success"
-                    ? "bg-state-color-green text-accent-3"
-                    : "bg-state-color-red text-error"
-            }`}
+                    ? "bg-state-color-green! text-accent-3!"
+                    : "bg-state-color-red! text-error!"
+            } self-center`}
             dir="rtl"
             role={variant === "error" ? "alert" : "status"}
         >

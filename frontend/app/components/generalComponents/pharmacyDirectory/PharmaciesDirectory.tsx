@@ -1,7 +1,7 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
-import PharmacyCard from "./PharmacyCard"
+import { useCallback, useEffect, useRef, useState } from "react"
+import PharmacyCard, { PharmacyDetailsModal } from "./PharmacyCard"
 import SearchPharmacy from "./SearchPharmacy"
 import type { PharmacyData, PharmacyListResponse, PharmacySort } from "./types"
 
@@ -9,6 +9,7 @@ const PAGE_SIZE = 20
 
 export default function PharmaciesDirectory() {
     const [pharmacies, setPharmacies] = useState<PharmacyData[]>([])
+    const [selectedPharmacy, setSelectedPharmacy] = useState<PharmacyData | null>(null)
     const [search, setSearch] = useState("")
     const [sort, setSort] = useState<PharmacySort>("latest")
     const [coordinates, setCoordinates] = useState<{
@@ -24,6 +25,10 @@ export default function PharmaciesDirectory() {
     const [locationError, setLocationError] = useState("")
     const [refreshKey, setRefreshKey] = useState(0)
     const loadMoreController = useRef<AbortController | null>(null)
+
+    const closePharmacyDetails = useCallback(() => {
+        setSelectedPharmacy(null)
+    }, [])
 
     useEffect(() => {
         const controller = new AbortController()
@@ -228,7 +233,11 @@ export default function PharmaciesDirectory() {
                 <>
                     <div className="flex flex-col gap-2.5">
                         {pharmacies.map((pharmacy) => (
-                            <PharmacyCard key={pharmacy.id} pharmacy={pharmacy} />
+                            <PharmacyCard
+                                key={pharmacy.id}
+                                onSelect={() => setSelectedPharmacy(pharmacy)}
+                                pharmacy={pharmacy}
+                            />
                         ))}
                     </div>
                     {error && (
@@ -247,6 +256,12 @@ export default function PharmaciesDirectory() {
                         </button>
                     )}
                 </>
+            )}
+            {selectedPharmacy && (
+                <PharmacyDetailsModal
+                    onClose={closePharmacyDetails}
+                    pharmacy={selectedPharmacy}
+                />
             )}
         </main>
     )

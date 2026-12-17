@@ -5,7 +5,6 @@ import type React from "react";
 import Image from "next/image";
 import Link from "next/link";
 import dynamic from "next/dynamic";
-import {useRouter} from "next/navigation";
 import { SubmitEvent, useState } from "react";
 
 
@@ -17,6 +16,7 @@ import phoneIcon from "../../../Icons/signupIcons/VectorPhone.svg";
 import locationIcon from "../../../Icons/location.svg";
 import upload from "../../../Icons/signupIcons/upload.svg"
 import Loader from "../../Loader";
+import SignupOtpVerification from "../SignupOtpVerification";
 import {InputField, PasswordField} from "../SignupForm"
 import {MapField, FileField} from "./Fields"
 const MapPicker = dynamic(() => import("./MapPicker"), { ssr: false });
@@ -62,10 +62,6 @@ async function uploadDoc(file : File | null) {
     return data;
 }
 
-function CreateAccount(){
-
-}
-
 export default function SignupForm({server} : signupProp)
 {
 
@@ -80,12 +76,11 @@ export default function SignupForm({server} : signupProp)
         latitude: "",
         longitude: ""
     });
-    const router = useRouter();
     const [errormsg ,setErrormsg] = useState("");
     const [isLoading, setIsLoading] = useState(false);
+    const [verificationEmail, setVerificationEmail] = useState<string | null>(null);
     const SubmissionHandler = async (e: SubmitEvent)=>{
         e.preventDefault();
-        console.log(formData);
         if(formData.password != formData.confirmPassword){
             setErrormsg("تحقق من تأكيد كلمة المرور")
             return;
@@ -101,13 +96,14 @@ export default function SignupForm({server} : signupProp)
         setIsLoading(true);
         try{
             const fileUpload = await uploadDoc(formData.documents);
-            console.log(fileUpload);
             if(!fileUpload?.status){
                 setErrormsg("حدث خطأ اثناء رفع الوثائق");
-                setIsLoading(false);
                 return;
             }
-            const data = await fetch(`${server}/auth/pharmacy/signup`, {
+            if (!server) {
+                throw new Error("تعذر الاتصال بالخادم.")
+            }
+            const response = await fetch(`${server}/auth/pharmacy/signup`, {
                 method: "POST",
                 headers : {
                     "Content-Type" : "application/json"
@@ -123,30 +119,23 @@ export default function SignupForm({server} : signupProp)
                     longitude: Number(formData.longitude),
                 })
             })
-            console.log(data);
-            const res =  await data.json();
-            console.log(res);
-            if(res.message == "Invalid login credentials" )
-            {
-                setErrormsg("invalid username or password");
+            const result = await response.json() as { success?: boolean; message?: string }
+            if (!response.ok || !result.success) {
+                setErrormsg(result.message || "تعذر إنشاء الحساب.")
+                return
             }
-            if(res.success)
-            {
-                
-                setErrormsg("");
-                router.push("../../../login");
-                return;
-            }
-            else{
-                setErrormsg(res.message)
-            }
-            setIsLoading(false);
+
+            setErrormsg("")
+            setVerificationEmail(formData.email.trim())
+        } catch (error) {
+            setErrormsg(error instanceof Error ? error.message : "تعذر إنشاء الحساب.")
+        } finally {
+            setIsLoading(false)
         }
-        catch{
-            setErrormsg("an error occured")
-            setIsLoading(false);
-            console.log("error");
-        }
+    }
+
+    if (verificationEmail) {
+        return <SignupOtpVerification email={verificationEmail} />
     }
 
 

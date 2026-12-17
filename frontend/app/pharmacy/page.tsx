@@ -6,6 +6,7 @@ import { getUserData } from "./getUserData"
 import Hook from "../components/pharmacyComponents/Hook"
 import Statistics from "../components/pharmacyComponents/Statistics"
 import LatestRequests from "../components/pharmacyComponents/LatestRequests"
+import BrowserNotificationControl from "../components/generalComponents/BrowserNotificationControl"
 import Loader from "../components/Loader"
 import {ConnectionContextProvider} from "./context"
 export default function PatientHome(){
@@ -26,6 +27,7 @@ async function PharmacyContent() {
 
     return <div>
         <div className="p-5 py-24 flex flex-col gap-5 items-center *:w-full">
+            <BrowserNotificationControl />
             <Hook id={userData.id} name={userData.name} address={userData.address} status={userData.status}/>
             <Statistics />
             <LatestRequests accessToken={accessToken} view="home" />

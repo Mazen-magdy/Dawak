@@ -7,6 +7,7 @@ import { io } from 'socket.io-client'
 import RequestsCard from './RequestsCard'
 import RequestsHeader from './RequestsHeader'
 import { useConnectionContext } from '../../pharmacy/context'
+import { notifyBrowser } from '../generalComponents/browserNotifications'
 
 type IncomingRequest = {
     id: string | number
@@ -194,7 +195,13 @@ export default function LatestRequests({ accessToken, view }: LatestRequestsProp
             if (requestPage === 1) {
                 setIncomingRequests((current) => mergeRequests([payload], current))
             }
-            toast.info(`طلب جديد: ${payload.name?.trim() || 'طلب بصورة روشتة'}`)
+            const requestName = payload.name?.trim() || 'طلب بصورة روشتة'
+            toast.info(`طلب جديد: ${requestName}`)
+            notifyBrowser({
+                title: 'طلب جديد في دواك',
+                body: `وصل طلب جديد: ${requestName}`,
+                tag: `new-request-${requestId}`,
+            })
         }
 
         socket.on('connect', () => setConnectionState('connected'))

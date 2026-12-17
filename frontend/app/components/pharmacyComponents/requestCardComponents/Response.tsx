@@ -8,11 +8,11 @@ type ResponseProps =
     | { type: "reject"; onReject: () => void; disabled?: boolean; loading?: boolean }
 
 function Accepted({setRespond} : {setRespond: Dispatch<SetStateAction<boolean>>}){
-    return<div className="w-fit px-4 p-2 rounded-xl text-center bg-accent-3 text-white"
+    return<div className="w-fit rounded-lg bg-accent-3 px-3 py-1.5 text-center text-white"
     onClick={() => setRespond(true)}
     >
-        <Image src={acceptedIcon} alt="accepted" className="w-8" />
-        <p className="text-xl! font-bold">متوفر (إكمال الرد)</p>
+        <Image src={acceptedIcon} alt="accepted" className="w-5" />
+        <p className="text-sm! font-bold">متوفر (إكمال الرد)</p>
     </div>
 }
 
@@ -26,13 +26,13 @@ function Rejected({
     loading?: boolean
 }) {
     return <button
-        className="w-fit px-4 p-2 rounded-xl text-center flex flex-row items-center justify-center bg-state-color-blue text-grey-dark text-error disabled:cursor-not-allowed disabled:opacity-60"
+        className="w-fit rounded-lg bg-state-color-blue px-3 py-1.5 text-center flex flex-row items-center justify-center text-error disabled:cursor-not-allowed disabled:opacity-60"
         disabled={disabled}
         onClick={onReject}
         type="button"
     >
         <Image src={rejectedIcon} alt="rejected" className="w-3" />
-        <p className="text-xl! font-bold">{loading ? "جارٍ الحفظ..." : "غير متاح"}</p>
+        <p className="text-sm! font-bold">{loading ? "جارٍ الحفظ..." : "غير متاح"}</p>
     </button>
 }
 

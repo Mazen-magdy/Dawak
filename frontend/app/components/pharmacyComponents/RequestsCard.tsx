@@ -24,22 +24,22 @@ type requestCardData = {
 export default function RequestsCard(data: requestCardData)
 {
     const [respond, setRespond] = useState(false);
-    return<div className={`w-full text-lg rounded-2xl **:text-right flex flex-col gap-2 justify-center p-3 border-2 border-grey-25 ${
+    return<div className={`w-full rounded-xl border border-grey-25 p-3 text-sm **:text-right flex flex-col gap-2 ${
         data.hasResponded ? "bg-state-color-blue/[50%] opacity-75" : "bg-white"
     }`}>
         <Status status={data.status} available={data.available} unavailable={data.unavailable} />
-        <div className="flex flex-row flex-row-reverse justify-between items-center w-full">
-            <h1 className="name flex flex-row flex-row-reverse gap-2 text-primary" lang="ar">{data.name}</h1>
+        <div className="flex w-full flex-row-reverse items-center justify-between">
+            <h2 className="min-w-0 break-words font-bold text-primary" lang="ar">{data.name}</h2>
         </div>
-        <p className="Date flex flex-row justify-baseline flex-row-reverse gap-2 text-grey" lang="ar"> 
-            <Image src={calender} alt="date" />
-            <p className="day">{data.date_day}</p>
-            <p className="month">{data.date_month}</p>
-            <p className="year">{data.date_year}</p>
-        </p>
+        <div className="Date flex flex-row-reverse items-center gap-1.5 text-xs text-grey" lang="ar">
+            <Image src={calender} alt="" className="h-4 w-4" />
+            <span>{data.date_day}</span>
+            <span>{data.date_month}</span>
+            <span>{data.date_year}</span>
+        </div>
         {data.image && (
             <a
-                className="self-end text-sm font-bold text-accent-3 underline underline-offset-2"
+                className="self-end text-xs font-bold text-accent-3 underline underline-offset-2"
                 href={data.image}
                 rel="noreferrer"
                 target="_blank"
@@ -48,7 +48,7 @@ export default function RequestsCard(data: requestCardData)
             </a>
         )}
         {data.hasResponded
-        ? <p className={`self-end text-sm font-bold ${data.unavailable ? "text-error" : "text-accent-3"}`} dir="rtl">
+        ? <p className={`self-end text-xs font-bold ${data.unavailable ? "text-error" : "text-accent-3"}`} dir="rtl">
             {data.unavailable ? "تم تسجيل الطلب كغير متاح" : "تم الرد على هذا الطلب"}
         </p>
         : respond

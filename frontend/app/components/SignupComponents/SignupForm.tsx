@@ -3,7 +3,6 @@ import type React from "react";
 
 import Image from "next/image";
 import Link from "next/link";
-import {useRouter} from "next/navigation";
 import { SubmitEvent, useState } from "react";
 
 import eyeIcon from "../../Icons/signupIcons/eye_svgrepo.com.svg";
@@ -12,6 +11,7 @@ import useIcon from "../../Icons/signupIcons/user_svgrepo.com.svg";
 import emailIcon from "../../Icons/signupIcons/email_svgrepo.com.svg";
 import phoneIcon from "../../Icons/signupIcons/VectorPhone.svg";
 import Loader from "../Loader";
+import SignupOtpVerification from "./SignupOtpVerification";
 
 /* types */
 type FormData = {
@@ -138,9 +138,9 @@ export default function SignupForm({server} : signupProp)
         password: "",
         confirmPassword: "",
     });
-    const router = useRouter();
     const [errormsg ,setErrormsg] = useState("");
     const [isLoading, setIsLoading] = useState(false);
+    const [verificationEmail, setVerificationEmail] = useState<string | null>(null);
     const SubmissionHandler = async (e: SubmitEvent)=>{
         e.preventDefault();
         if(formData.password != formData.confirmPassword){
@@ -149,40 +149,34 @@ export default function SignupForm({server} : signupProp)
         }
         setIsLoading(true);
         try{
-
-            const data = await fetch(`${server}/auth/patient/signup`, {
+            if (!server) {
+                throw new Error("تعذر الاتصال بالخادم.")
+            }
+            const response = await fetch(`${server}/auth/patient/signup`, {
                 method: "POST",
                 headers : {
                     "Content-Type" : "application/json"
                 },
                 body : JSON.stringify(formData)
             })
-            console.log(data);
-            const res =  await data.json();
-            console.log(res);
-            if(res.message == "Invalid login credentials" )
-            {
-                setErrormsg("invalid username or password");
+            const result = await response.json() as { success?: boolean; message?: string }
+            if (!response.ok || !result.success) {
+                setErrormsg(result.message || "تعذر إنشاء الحساب.")
+                return
             }
-            if(res.success)
-            {
-                
-                setErrormsg("");
-                router.push("../../../login");
-                return;
-            }
-            else{
-                setErrormsg(res.message)
-            }
-            setIsLoading(false);
-        }
-        catch{
-            setErrormsg("an error occured")
-            setIsLoading(false);
-            console.log("error");
+
+            setErrormsg("")
+            setVerificationEmail(formData.email.trim())
+        } catch (error) {
+            setErrormsg(error instanceof Error ? error.message : "تعذر إنشاء الحساب.")
+        } finally {
+            setIsLoading(false)
         }
     }
 
+    if (verificationEmail) {
+        return <SignupOtpVerification email={verificationEmail} />
+    }
 
     return(
         <section className='w-full lg:w-[600px] lg:bg-white border-stroke lg:border-[1px] rounded-xl flex flex-col items-end gap-2 lg:p-8 *:text-primary '>

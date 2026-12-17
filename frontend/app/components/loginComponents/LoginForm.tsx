@@ -12,6 +12,7 @@ import useIcon from "../../Icons/signupIcons/user_svgrepo.com.svg";
 import emailIcon from "../../Icons/signupIcons/email_svgrepo.com.svg";
 import phoneIcon from "../../Icons/signupIcons/VectorPhone.svg";
 import Loader from "../Loader";
+import StatusMessage from "./forgetpassword/StatusMessage";
 
 
 /* types */
@@ -19,6 +20,15 @@ type FormData = {
     email: string;
     password: string;
 };
+
+type LoginResponse = {
+    success?: boolean
+    message?: string
+    user?: {
+        app_metadata?: { account_type?: string }
+        user_metadata?: { account_type?: string }
+    }
+}
 
 type FormField = keyof FormData;
 
@@ -127,47 +137,50 @@ const router = useRouter();
 
     const SubmissionHandler = async (e: SubmitEvent)=>{
         e.preventDefault();
+        setErrormsg("");
         setIsLoading(true);
-        try{
-            console.log(formData);
-            const data = await fetch(`/api/auth/login`, {
+        try {
+            const response = await fetch(`/api/auth/login`, {
                 method: "POST",
                 headers : {
                     "Content-Type" : "application/json"
                 },
                 body : JSON.stringify(formData)
             })
-            console.log(data);
-            const res =  await data.json();
-            console.log(res);
-            
-            if(res.message == "Invalid login credentials" )
-            {
-                setErrormsg("هناك خطأ في الإيميل او كلمة المرور");
-            }
-            if(res.statusText == "Unauthorized")
-            {
-                setErrormsg("فعل الإيميل الخاص بك تفقد صندوق البريد");
+            const result = await response.json() as LoginResponse
 
-            }
-            if(res.success)
-            {
-
-                setErrormsg("")
-                if(res.user.identities[0].identity_data.account_type == "pharmacy")
-                    router.push('../pharmacy');
-                else
-                    router.push('../patient')
+            if (!response.ok || !result.success) {
+                const message = result.message?.toLowerCase() ?? ""
+                if (response.status === 403 || message.includes("verify your email")) {
+                    setErrormsg("فعّل بريدك الإلكتروني من خلال رمز التحقق المرسل إليه.")
+                } else if (
+                    response.status === 401 ||
+                    message.includes("invalid email or password") ||
+                    message.includes("invalid login credentials")
+                ) {
+                    setErrormsg("هناك خطأ في البريد الإلكتروني أو كلمة المرور.")
+                } else if (message.includes("invalid incoming data")) {
+                    setErrormsg("تحقق من البريد الإلكتروني وكلمة المرور.")
+                } else {
+                    setErrormsg(result.message || "تعذر تسجيل الدخول. حاول مرة أخرى.")
+                }
                 return
             }
-            console.log(res);
-            setIsLoading(false);
-        }
-        catch(error){
-            setErrormsg("حد خطأ في الخادم");
-            setIsLoading(false);
-            const err = error as Error;
-            console.log("error", err);
+
+            const accountType =
+                result.user?.app_metadata?.account_type ??
+                result.user?.user_metadata?.account_type
+            if (accountType === "pharmacy") {
+                router.push("/pharmacy")
+            } else if (accountType === "patient") {
+                router.push("/patient")
+            } else {
+                setErrormsg("تعذر تحديد نوع الحساب. تواصل مع الدعم.")
+            }
+        } catch {
+            setErrormsg("تعذر الاتصال بالخادم. حاول مرة أخرى.")
+        } finally {
+            setIsLoading(false)
         }
     }
 
@@ -176,9 +189,10 @@ const router = useRouter();
         <section className='w-full lg:w-[600px] lg:bg-white border-stroke lg:border-[1px] rounded-xl flex flex-col items-end gap-5 lg:p-8 *:text-primary '>
             <h1 className=" lg:!text-5xl ">!أهلا بعودتك</h1>  
             <p className="!text-grey">سجل الدخول إلى حسابك للمتابعة.</p>
-            <form onSubmit={SubmissionHandler} action="#" className='w-full flex flex-col items-center gap-5 *:bg-white p-0 *:h-12 *:rounded-xl *:border-stroke *:border-[1px] *:w-full'>
+            <form onInput={() => setErrormsg("")} onSubmit={SubmissionHandler} action="#" className='w-full flex flex-col items-center gap-5 *:bg-white p-0 *:h-12 *:rounded-xl *:border-stroke *:border-[1px] *:w-full'>
                 <InputField formData={formData} setFormData={setFormData} field="email" type="email" placeholder="البريد الإلكتروني" Icon={emailIcon} />
                 <PasswordField formData={formData} setFormData={setFormData} field="password" placeholder="كلمة المرور" />
+                <StatusMessage message={errormsg} variant="error"  />
                 <Link href="/login/forgetPassword" className="!border-none !bg-transparent text-sm cursor-pointer"><p >هل نسيت كلمة المرور؟</p></Link>
                 <button disabled={isLoading} className="cursor-pointer !rounded-3xl transition-all hover:scale-105 bg-primary! text-white disabled:cursor-wait" type="submit">
                     {isLoading
@@ -189,8 +203,7 @@ const router = useRouter();
             <div className="w-full">
                 <p className="font-thin  !text-center">ليس لديك حساب ؟ <Link href={"/signup"} className="font-bold">إنشاء حساب جديد</Link> </p>
             </div>
-
-            <p className="w-full text-center text-red-500!">{errormsg}</p>
+            
         </section>
     )
 }

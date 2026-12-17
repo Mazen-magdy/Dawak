@@ -60,7 +60,7 @@ export default function Nav({image} : {image?: string | null})
         if (!response.ok) {
             throw new Error("Failed to sign out.")
         }
-        router.replace("/login")
+        router.replace("/")
         router.refresh()
     }
 

@@ -4,6 +4,7 @@ import { useEffect } from 'react'
 import { toast } from 'react-toastify'
 import { io } from 'socket.io-client'
 import { usePatientRequests } from '@/app/patient/context'
+import { notifyBrowser } from '../generalComponents/browserNotifications'
 import ResponseNotification from './ResponseNotification'
 
 type NewResponsePayload = {
@@ -80,6 +81,13 @@ export default function usePatientResponseSocket() {
             }
 
             const pharmacyName = payload.pharmacy?.name?.trim() || 'صيدلية'
+            notifyBrowser({
+                title: 'رد جديد على طلبك',
+                body: `أرسلت ${pharmacyName} ردًا على طلبك.`,
+                ...(payload.id === undefined
+                    ? {}
+                    : { tag: `new-response-${payload.id}` }),
+            })
             toast.info(
                 <ResponseNotification
                     requestId={payload.request_id}
