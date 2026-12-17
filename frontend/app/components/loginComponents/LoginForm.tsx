@@ -147,7 +147,7 @@ const router = useRouter();
                 body : JSON.stringify(formData)
             })
             const result = await response.json() as LoginResponse
-
+            console.log(result);
             if (!response.ok || !result.success) {
                 const message = result.message?.toLowerCase() ?? ""
                 if (result.code === "account_disabled") {
