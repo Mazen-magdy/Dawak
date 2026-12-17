@@ -71,21 +71,21 @@ export const patientSignup = async (req, res) => {
             });
         }
 
-        const { error: metadataError } =
-            await supabaseAuth.auth.admin.updateUserById(data.user.id, {
-                app_metadata: {
-                    account_type: "patient",
-                },
-            });
+        // const { error: metadataError } =
+        //     await supabaseAuth.auth.admin.updateUserById(data.user.id, {
+        //         app_metadata: {
+        //             account_type: "patient",
+        //         },
+        //     });
 
-        if (metadataError) {
-            console.error("Metadata update error:", metadataError);
+        // if (metadataError) {
+        //     console.error("Metadata update error:", metadataError);
 
-            return res.status(500).json({
-                success: false,
-                message: "Failed to save account type.",
-            });
-        }
+        //     return res.status(500).json({
+        //         success: false,
+        //         message: "Failed to save account type.",
+        //     });
+        // }
 
         return res.status(201).json({
             success: true,
