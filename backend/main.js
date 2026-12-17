@@ -7,9 +7,6 @@ import "dotenv/config";
 
 
 
-
-
-
 import authRouter from "./routers/auth.router.js";
 import adminRouter from "./routers/admin.router.js";
 import patientRouter from "./routers/patient.router.js";
