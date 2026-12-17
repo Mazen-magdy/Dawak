@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react"
 import { useRouter } from "next/navigation"
 import OtpInput from "../loginComponents/forgetpassword/OtpInput"
 import type { AuthApiResponse } from "../../login/forgetPassword/types"
+import Link from "next/link"
 
 export default function SignupOtpVerification({ email }: { email: string }) {
     const router = useRouter()
@@ -11,7 +12,10 @@ export default function SignupOtpVerification({ email }: { email: string }) {
     const [errorMessage, setErrorMessage] = useState("")
     const [isLoading, setIsLoading] = useState(false)
     const [isVerified, setIsVerified] = useState(false)
-
+    async function resend(e : FormEvent<HTMLFormElement>){
+        e.preventDefault();
+        const res = await fetch()
+    }
     async function verifyEmail(event: FormEvent<HTMLFormElement>) {
         event.preventDefault()
         setErrorMessage("")
@@ -99,6 +103,13 @@ export default function SignupOtpVerification({ email }: { email: string }) {
                 >
                     {isLoading ? "جارٍ التحقق..." : "تحقق وفعّل الحساب"}
                 </button>
+                <div className="flex flex-row flex-row-reverse items-center justify-end gap-3">
+                    <button className="cursor-pointer"
+                        onClick={resend}
+                    >إعادة إرسال </button >
+                    <p> لم يصلك الرمز؟ </p> 
+                </div>
+                <Link href="/login"><p>تراجع تسجيل الدخول</p></Link>
             </form>
         </section>
     )

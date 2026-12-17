@@ -7,32 +7,39 @@ import { toast } from "react-toastify";
 
 type EditEmailProps = {
     onClose: () => void;
+    endpoint?: string;
+    method?: "POST" | "PATCH";
+    accountLabel?: string;
+    initialEmail?: string;
 };
 
 const inputClassName =
     "mt-2 w-full rounded-xl border border-stroke bg-background px-4 py-3 text-left text-primary outline-none transition focus:border-accent focus:ring-4 focus:ring-accent/15";
 
-export default function EditEmail({ onClose }: EditEmailProps) {
+export default function EditEmail({
+    onClose,
+    endpoint = "/api/pharmacy/changeEmail",
+    method = "POST",
+    accountLabel = "حساب الصيدلية",
+    initialEmail = "",
+}: EditEmailProps) {
     const router = useRouter();
-    const [email, setEmail] = useState("");
+    const [email, setEmail] = useState(initialEmail);
     const [loading, setLoading] = useState(false);
-    const [error, setError] = useState("");
 
     async function handleSubmit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
         setLoading(true);
-        setError("");
 
         try {
-            const response = await fetch("/api/pharmacy/changeEmail", {
-                method: "POST",
+            const response = await fetch(endpoint, {
+                method,
                 headers: {
                     "Content-Type": "application/json",
                 },
                 body: JSON.stringify({ email }),
             });
             const result = await response.json();
-            console.log(result);
             if (!response.ok || !result.success) {
                 throw new Error(result.message || "تعذر تحديث البريد الإلكتروني.");
             }
@@ -44,7 +51,6 @@ export default function EditEmail({ onClose }: EditEmailProps) {
             const message = submitError instanceof Error
                 ? submitError.message
                 : "حدث خطأ أثناء تحديث البريد الإلكتروني.";
-            setError(message);
             toast.error(message);
         } finally {
             setLoading(false);
@@ -59,7 +65,7 @@ export default function EditEmail({ onClose }: EditEmailProps) {
             }}
         >
             <section
-                aria-labelledby="edit-pharmacy-email-title"
+                aria-labelledby="edit-profile-email-title"
                 aria-modal="true"
                 className="w-full max-w-lg overflow-hidden rounded-3xl bg-white text-primary shadow-2xl ring-1 ring-black/5"
                 dir="rtl"
@@ -70,11 +76,11 @@ export default function EditEmail({ onClose }: EditEmailProps) {
                         <p className="mb-1 text-sm font-bold text-accent-3">
                             الأمان والخصوصية
                         </p>
-                        <h2 className="text-2xl font-bold" id="edit-pharmacy-email-title">
+                        <h2 className="text-2xl font-bold" id="edit-profile-email-title">
                             تعديل البريد الإلكتروني
                         </h2>
                         <p className="mt-2 text-sm text-grey">
-                            أدخل البريد الإلكتروني الجديد لحساب الصيدلية.
+                            أدخل البريد الإلكتروني الجديد لـ{accountLabel}.
                         </p>
                     </div>
                     <button
@@ -88,13 +94,13 @@ export default function EditEmail({ onClose }: EditEmailProps) {
                 </header>
 
                 <form className="space-y-6 p-5 sm:p-7" onSubmit={handleSubmit}>
-                    <label className="block text-sm font-bold text-grey-dark" htmlFor="pharmacy-new-email">
+                    <label className="block text-sm font-bold text-grey-dark" htmlFor="profile-new-email">
                         البريد الإلكتروني الجديد
                         <input
                             autoComplete="email"
                             className={inputClassName}
                             dir="ltr"
-                            id="pharmacy-new-email"
+                            id="profile-new-email"
                             name="email"
                             onChange={(event) => setEmail(event.target.value)}
                             placeholder="name@example.com"
@@ -103,10 +109,6 @@ export default function EditEmail({ onClose }: EditEmailProps) {
                             value={email}
                         />
                     </label>
-
-                    {error && (
-                        <p className="text-sm text-error" role="alert">{error}</p>
-                    )}
 
                     <div className="flex flex-col-reverse gap-3 border-t border-stroke pt-5 sm:flex-row">
                         <button

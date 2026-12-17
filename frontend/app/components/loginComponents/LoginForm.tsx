@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import {useRouter} from 'next/navigation'
 import { SubmitEvent, useState, useRef } from "react";
+import { toast } from "react-toastify";
 
 import eyeIcon from "../../Icons/signupIcons/eye_svgrepo.com.svg";
 import lockIcon from "../../Icons/signupIcons/vectorlock.svg";
@@ -12,7 +13,6 @@ import useIcon from "../../Icons/signupIcons/user_svgrepo.com.svg";
 import emailIcon from "../../Icons/signupIcons/email_svgrepo.com.svg";
 import phoneIcon from "../../Icons/signupIcons/VectorPhone.svg";
 import Loader from "../Loader";
-import StatusMessage from "./forgetpassword/StatusMessage";
 
 
 /* types */
@@ -24,9 +24,9 @@ type FormData = {
 type LoginResponse = {
     success?: boolean
     message?: string
+    code?: string
     user?: {
         app_metadata?: { account_type?: string }
-        user_metadata?: { account_type?: string }
     }
 }
 
@@ -130,14 +130,13 @@ const [formData, setFormData] = useState<FormData>({
     password: ""
 })
 const [isLoading, setIsLoading] = useState(false);
-const [errormsg, setErrormsg] = useState("");
 
 const router = useRouter();
 
 
     const SubmissionHandler = async (e: SubmitEvent)=>{
         e.preventDefault();
-        setErrormsg("");
+        toast.dismiss("login-error");
         setIsLoading(true);
         try {
             const response = await fetch(`/api/auth/login`, {
@@ -151,34 +150,36 @@ const router = useRouter();
 
             if (!response.ok || !result.success) {
                 const message = result.message?.toLowerCase() ?? ""
-                if (response.status === 403 || message.includes("verify your email")) {
-                    setErrormsg("فعّل بريدك الإلكتروني من خلال رمز التحقق المرسل إليه.")
+                if (result.code === "account_disabled") {
+                    toast.error("هذا الحساب معطّل. يُرجى التواصل مع الإدارة.", { toastId: "login-error" })
+                } else if (response.status === 403 || message.includes("verify your email")) {
+                    toast.error("فعّل بريدك الإلكتروني من خلال رمز التحقق المرسل إليه.", { toastId: "login-error" })
                 } else if (
                     response.status === 401 ||
                     message.includes("invalid email or password") ||
                     message.includes("invalid login credentials")
                 ) {
-                    setErrormsg("هناك خطأ في البريد الإلكتروني أو كلمة المرور.")
+                    toast.error("هناك خطأ في البريد الإلكتروني أو كلمة المرور.", { toastId: "login-error" })
                 } else if (message.includes("invalid incoming data")) {
-                    setErrormsg("تحقق من البريد الإلكتروني وكلمة المرور.")
+                    toast.error("تحقق من البريد الإلكتروني وكلمة المرور.", { toastId: "login-error" })
                 } else {
-                    setErrormsg(result.message || "تعذر تسجيل الدخول. حاول مرة أخرى.")
+                    toast.error(result.message || "تعذر تسجيل الدخول. حاول مرة أخرى.", { toastId: "login-error" })
                 }
                 return
             }
 
-            const accountType =
-                result.user?.app_metadata?.account_type ??
-                result.user?.user_metadata?.account_type
+            const accountType = result.user?.app_metadata?.account_type
             if (accountType === "pharmacy") {
                 router.push("/pharmacy")
             } else if (accountType === "patient") {
                 router.push("/patient")
+            } else if (accountType === "admin") {
+                router.push("/admin")
             } else {
-                setErrormsg("تعذر تحديد نوع الحساب. تواصل مع الدعم.")
+                toast.error("تعذر تحديد نوع الحساب. تواصل مع الدعم.", { toastId: "login-error" })
             }
         } catch {
-            setErrormsg("تعذر الاتصال بالخادم. حاول مرة أخرى.")
+            toast.error("تعذر الاتصال بالخادم. حاول مرة أخرى.", { toastId: "login-error" })
         } finally {
             setIsLoading(false)
         }
@@ -189,10 +190,9 @@ const router = useRouter();
         <section className='w-full lg:w-[600px] lg:bg-white border-stroke lg:border-[1px] rounded-xl flex flex-col items-end gap-5 lg:p-8 *:text-primary '>
             <h1 className=" lg:!text-5xl ">!أهلا بعودتك</h1>  
             <p className="!text-grey">سجل الدخول إلى حسابك للمتابعة.</p>
-            <form onInput={() => setErrormsg("")} onSubmit={SubmissionHandler} action="#" className='w-full flex flex-col items-center gap-5 *:bg-white p-0 *:h-12 *:rounded-xl *:border-stroke *:border-[1px] *:w-full'>
+            <form onInput={() => toast.dismiss("login-error")} onSubmit={SubmissionHandler} action="#" className='w-full flex flex-col items-center gap-5 *:bg-white p-0 *:h-12 *:rounded-xl *:border-stroke *:border-[1px] *:w-full'>
                 <InputField formData={formData} setFormData={setFormData} field="email" type="email" placeholder="البريد الإلكتروني" Icon={emailIcon} />
                 <PasswordField formData={formData} setFormData={setFormData} field="password" placeholder="كلمة المرور" />
-                <StatusMessage message={errormsg} variant="error"  />
                 <Link href="/login/forgetPassword" className="!border-none !bg-transparent text-sm cursor-pointer"><p >هل نسيت كلمة المرور؟</p></Link>
                 <button disabled={isLoading} className="cursor-pointer !rounded-3xl transition-all hover:scale-105 bg-primary! text-white disabled:cursor-wait" type="submit">
                     {isLoading

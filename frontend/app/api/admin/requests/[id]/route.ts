@@ -1,0 +1,25 @@
+import { proxyAdminRequest } from "../../proxy";
+
+export async function GET(
+    request: Request,
+    { params }: { params: Promise<{ id: string }> },
+) {
+    const { id } = await params;
+    return proxyAdminRequest(
+        request,
+        `/admin/requests/${encodeURIComponent(id)}`,
+        "GET",
+    );
+}
+
+export async function DELETE(
+    request: Request,
+    { params }: { params: Promise<{ id: string }> },
+) {
+    const { id } = await params;
+    return proxyAdminRequest(
+        request,
+        `/admin/requests/${encodeURIComponent(id)}`,
+        "DELETE",
+    );
+}

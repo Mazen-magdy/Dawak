@@ -8,6 +8,7 @@ import "dotenv/config";
 
 
 import authRouter from "./routers/auth.router.js";
+import adminRouter from "./routers/admin.router.js";
 import patientRouter from "./routers/patient.router.js";
 import pharmacyRouter from "./routers/pharmacy.router.js";
 import requestRouter from "./routers/requests.router.js";
@@ -107,6 +108,7 @@ app.post("/", getUserData);
 
 // Routes
 app.use("/auth", authRouter);
+app.use("/admin", adminRouter);
 app.use("/patient", (req, res, next) => {
   console.log("Patient request received:", req.method, req.originalUrl);
   next();

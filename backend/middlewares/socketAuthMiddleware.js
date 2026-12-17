@@ -35,11 +35,28 @@ const socketAuthMiddleware = async (socket, next) => {
         }
 
         // Get the user's account type
-        const accountType = data.user.user_metadata?.account_type;
+        const accountType = data.user.app_metadata?.account_type;
 
         // Allow only patients and pharmacies
         if (accountType !== "patient" && accountType !== "pharmacy") {
             return next(new Error("Invalid account type. " + accountType + " type found"));
+        }
+
+        if (accountType === "pharmacy") {
+            const { data: pharmacy, error } = await supabase
+                .from("pharmacy")
+                .select("status, admin_disabled")
+                .eq("id", data.user.id)
+                .maybeSingle();
+
+            if (
+                error ||
+                !pharmacy ||
+                pharmacy.admin_disabled ||
+                pharmacy.status === "inactive"
+            ) {
+                return next(new Error("Pharmacy account is inactive."));
+            }
         }
 
         // Store the authenticated user data in the socket

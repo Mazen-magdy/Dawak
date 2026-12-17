@@ -10,7 +10,25 @@ import logout from "../../../Icons/patient/log out.svg";
 import EditEmail from "./EditEmail";
 import EditPassword from "./EditPassword";
 
-export default function Privacy() {
+type PrivacyProps = {
+    emailEndpoint?: string;
+    emailMethod?: "POST" | "PATCH";
+    passwordEndpoint?: string;
+    passwordMethod?: "POST" | "PATCH";
+    accountLabel?: string;
+    initialEmail?: string;
+    showSignOut?: boolean;
+};
+
+export default function Privacy({
+    emailEndpoint,
+    emailMethod,
+    passwordEndpoint,
+    passwordMethod,
+    accountLabel,
+    initialEmail,
+    showSignOut = true,
+}: PrivacyProps = {}) {
     const router = useRouter();
     const [activeDialog, setActiveDialog] = useState<"email" | "password" | null>(
         null,
@@ -26,10 +44,21 @@ export default function Privacy() {
     return (
         <>
             {activeDialog === "email" && (
-                <EditEmail onClose={() => setActiveDialog(null)} />
+                <EditEmail
+                    accountLabel={accountLabel}
+                    endpoint={emailEndpoint}
+                    initialEmail={initialEmail}
+                    method={emailMethod}
+                    onClose={() => setActiveDialog(null)}
+                />
             )}
             {activeDialog === "password" && (
-                <EditPassword onClose={() => setActiveDialog(null)} />
+                <EditPassword
+                    accountLabel={accountLabel}
+                    endpoint={passwordEndpoint}
+                    method={passwordMethod}
+                    onClose={() => setActiveDialog(null)}
+                />
             )}
             <div className="flex w-full flex-col items-center justify-center gap-4 text-right">
                 <h1 className="w-full text-right">الأمان والخصوصية:</h1>
@@ -57,14 +86,16 @@ export default function Privacy() {
                         <Image src={arrow} alt="" aria-hidden="true" />
                     </button>
                 </div>
-                <button
-                    className="flex w-full flex-row-reverse items-center justify-start gap-4 rounded-xl bg-white p-4 text-error transition hover:opacity-70"
-                    onClick={signOut}
-                    type="button"
-                >
-                    <Image src={logout} alt="" aria-hidden="true" />
-                    <span className="text-xl">تسجيل الخروج</span>
-                </button>
+                {showSignOut && (
+                    <button
+                        className="flex w-full flex-row-reverse items-center justify-start gap-4 rounded-xl bg-white p-4 text-error transition hover:opacity-70"
+                        onClick={signOut}
+                        type="button"
+                    >
+                        <Image src={logout} alt="" aria-hidden="true" />
+                        <span className="text-xl">تسجيل الخروج</span>
+                    </button>
+                )}
             </div>
         </>
     );
