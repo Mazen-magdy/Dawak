@@ -14,7 +14,7 @@ const authorizeAccountType = (...allowedAccountTypes) => {
         }
 
         // Account type is stored in app_metadata, which users cannot edit.
-        const accountType = req.user.app_metadata?.account_type;
+        const accountType = req.user.user_metadata?.account_type;
 
         // Check if the user's account type is allowed
         if (!allowedAccountTypes.includes(accountType)) {
