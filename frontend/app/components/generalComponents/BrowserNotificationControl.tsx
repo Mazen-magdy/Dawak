@@ -1,69 +1,125 @@
 "use client"
 
-import { useState } from "react"
-import {
-    enableBrowserAlerts,
-} from "./browserNotifications"
+import { useState, useSyncExternalStore } from "react"
+import { enableBrowserAlerts } from "./browserNotifications"
 
-type AlertStatus = {
-    permission: NotificationPermission | "unsupported"
-    soundEnabled: boolean
-    soundSupported: boolean
+const NOTIFICATION_CHOICE_KEY = "dawak-browser-notifications"
+const NOTIFICATION_PREFERENCE_EVENT = "dawak-notification-preference"
+
+function subscribeToNotificationPreference(onChange: () => void) {
+    window.addEventListener(NOTIFICATION_PREFERENCE_EVENT, onChange)
+    return () => window.removeEventListener(NOTIFICATION_PREFERENCE_EVENT, onChange)
+}
+
+function getNotificationPromptSnapshot() {
+    if (
+        typeof window === "undefined" ||
+        !("Notification" in window) ||
+        Notification.permission !== "default"
+    ) {
+        return false
+    }
+
+    try {
+        return window.localStorage.getItem(NOTIFICATION_CHOICE_KEY) === null
+    } catch (storageError) {
+        console.error("Could not read notification preference:", storageError)
+        return true
+    }
+}
+
+function getServerNotificationPromptSnapshot() {
+    return false
 }
 
 export default function BrowserNotificationControl() {
-    const [status, setStatus] = useState<AlertStatus | null>(null)
+    const shouldPrompt = useSyncExternalStore(
+        subscribeToNotificationPreference,
+        getNotificationPromptSnapshot,
+        getServerNotificationPromptSnapshot,
+    )
+    const [dismissed, setDismissed] = useState(false)
     const [isLoading, setIsLoading] = useState(false)
     const [error, setError] = useState("")
+    const isVisible = shouldPrompt && !dismissed
 
-    async function enableAlerts() {
+    async function acceptNotifications() {
         setIsLoading(true)
         setError("")
         try {
-            setStatus(await enableBrowserAlerts())
+            const result = await enableBrowserAlerts()
+            if (result.permission === "granted") {
+                saveNotificationChoice("accepted")
+                setDismissed(true)
+                return
+            }
+
+            saveNotificationChoice("declined")
+            setDismissed(true)
         } catch (enableError) {
-            console.error("Could not enable browser alerts:", enableError)
+            console.error("Could not enable browser notifications:", enableError)
             setError("تعذر تفعيل التنبيهات. تحقق من إعدادات المتصفح وحاول مرة أخرى.")
         } finally {
             setIsLoading(false)
         }
     }
 
-    const buttonLabel = isLoading
-        ? "جارٍ التفعيل..."
-        : status?.soundEnabled && status.permission === "granted"
-          ? "الصوت وإشعارات المتصفح مفعّلة"
-          : status?.permission === "denied"
-            ? "إشعارات المتصفح مرفوضة"
-            : "تفعيل صوت وإشعارات المتصفح"
+    function declineNotifications() {
+        saveNotificationChoice("declined")
+        setDismissed(true)
+    }
+
+    function saveNotificationChoice(choice: "accepted" | "declined") {
+        try {
+            window.localStorage.setItem(NOTIFICATION_CHOICE_KEY, choice)
+        } catch (storageError) {
+            console.error("Could not save notification preference:", storageError)
+        } finally {
+            window.dispatchEvent(new Event(NOTIFICATION_PREFERENCE_EVENT))
+        }
+    }
+
+    if (!isVisible) {
+        return null
+    }
 
     return (
-        <div className="flex flex-col items-end gap-1" dir="rtl">
-            <button
-                className="rounded-xl border border-stroke bg-white px-3 py-2 text-xs font-medium text-primary transition hover:bg-state-color-blue disabled:cursor-wait disabled:opacity-60"
-                disabled={isLoading}
-                onClick={() => void enableAlerts()}
-                type="button"
-            >
-                {buttonLabel}
-            </button>
-            {error ? (
-                <p aria-live="polite" className="text-xs text-error" role="alert">
+        <aside
+            aria-labelledby="notification-consent-title"
+            className="fixed inset-x-4 bottom-4 z-[1300] mx-auto max-w-md rounded-2xl border border-stroke bg-white p-4 text-primary shadow-xl sm:inset-x-auto sm:right-6 sm:p-5"
+            dir="rtl"
+        >
+            <h2 className="font-bold" id="notification-consent-title">
+                هل تريد تفعيل التنبيهات؟
+            </h2>
+            <p className="mt-1 text-sm leading-6 text-grey">
+                سننبهك بصوت وإشعار من المتصفح عند وصول طلب أو رد جديد. يمكنك تغيير الإذن لاحقًا من إعدادات المتصفح.
+            </p>
+
+            {error && (
+                <p aria-live="polite" className="mt-2 text-sm text-error" role="alert">
                     {error}
                 </p>
-            ) : status && (
-                <p aria-live="polite" className="text-xs text-grey">
-                    {status.permission === "denied"
-                        ? "اسمح بالإشعارات من إعدادات الموقع في المتصفح."
-                        : status.permission === "unsupported"
-                          ? status.soundEnabled
-                              ? "الصوت مفعّل، لكن متصفحك لا يدعم الإشعارات."
-                              : "متصفحك لا يدعم الإشعارات أو صوت التنبيهات."
-                          : status.soundEnabled
-                            ? "ستصلك الإشعارات مع صوت عند وصول طلب جديد."
-                            : "الإشعارات مفعّلة، لكن الصوت غير متاح في هذا المتصفح."}
-                </p>
             )}
-        </div>
+
+            <div className="mt-4 flex gap-2">
+                <button
+                    className="min-h-10 flex-1 rounded-xl bg-primary px-4 text-sm font-bold text-white transition hover:bg-accent-2 disabled:cursor-wait disabled:opacity-60"
+                    disabled={isLoading}
+                    onClick={() => void acceptNotifications()}
+                    type="button"
+                >
+                    {isLoading ? "جارٍ التفعيل..." : "تفعيل"}
+                </button>
+                <button
+                    className="min-h-10 flex-1 rounded-xl border border-stroke px-4 text-sm font-medium text-grey-dark transition hover:bg-background disabled:opacity-60"
+                    disabled={isLoading}
+                    onClick={declineNotifications}
+                    type="button"
+                >
+                    لا، شكرًا
+                </button>
+            </div>
+        </aside>
     )
 }

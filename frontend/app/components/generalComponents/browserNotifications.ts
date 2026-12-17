@@ -50,8 +50,6 @@ export function notifyBrowser({
     body: string
     tag?: string
 }) {
-    playNotificationSound()
-
     if (
         typeof window === "undefined" ||
         !("Notification" in window) ||
@@ -59,6 +57,8 @@ export function notifyBrowser({
     ) {
         return
     }
+
+    playNotificationSound()
 
     try {
         const notification = new Notification(title, {
