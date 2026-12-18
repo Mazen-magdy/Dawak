@@ -2,7 +2,7 @@
 import createRequestSchema from "../schemas/request.schema.js";
 import { createResponseSchema } from "../schemas/response.schema.js";
 import { notifyPharmacies, notifyPatient } from "../services/oneSignal.service.js";
-
+import cron from 'node-cron';
 // Controller responsible for creating a new medicine request
 export const createRequest = async (req, res) => {
     try {
@@ -44,12 +44,16 @@ export const createRequest = async (req, res) => {
             });
         }
 
-        // Get all active pharmacies
-        const { data: pharmacies, error: pharmaciesError } = await req.supabase
-            .from("pharmacy")
-            .select("id")
-            .eq("status", "active");
+        // Get all active pharmacies xx cahnge to get nearest 10 pharmacies add the incoming segment into a function that iterates 5 iterations each takes 5 minutes 
+        // const { data: pharmacies, error: pharmaciesError } = await req.supabase
+        //     .from("pharmacy")
+        //     .select("id")
+        //     .eq("status", "active");
 
+        // perform first iteration immediately
+        const { data: pharmacies, error: pharmaciesError } = await req.supabase.rpc('get_next_pharmacies_for_request', {
+            p_request_id: data.id,
+        });
         // Check if pharmacies were fetched successfully
         if (pharmaciesError) {
             console.error("Fetch pharmacies error:", pharmaciesError);
@@ -62,8 +66,26 @@ export const createRequest = async (req, res) => {
                     .to(`pharmacy_${pharmacy.id}`)
                     .emit("new_request", data);
             });
-
+            
         }
+
+        // const { data: pharmacies, error: pharmaciesError } = await supabase.rpc('get_next_pharmacies_for_request', {
+        //     p_request_id: requestId,
+        // });
+        // // Check if pharmacies were fetched successfully
+        // if (pharmaciesError) {
+        //     console.error("Fetch pharmacies error:", pharmaciesError);
+        // } else {
+
+        //     // Send the new request to each active pharmacy
+        //     pharmacies.forEach((pharmacy) => {
+        //         console.log("Request sent to: ", "pharmacy_" + pharmacy.id);
+        //         req.io
+        //             .to(`pharmacy_${pharmacy.id}`)
+        //             .emit("new_request", data);
+        //     });
+
+        // }
 
 
         await notifyPharmacies({

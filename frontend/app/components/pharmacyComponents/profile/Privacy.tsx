@@ -64,24 +64,24 @@ export default function Privacy({
                 <h1 className="w-full text-right">الأمان والخصوصية:</h1>
                 <div className="flex w-full flex-col gap-4 rounded-xl bg-white p-4">
                     <button
-                        className="flex w-full flex-row-reverse justify-between gap-4 border-b-2 border-b-stroke pb-3 text-right transition hover:opacity-70"
+                        className="flex w-full flex-row justify-between gap-4 border-b-2 border-b-stroke pb-3 text-right transition hover:opacity-70"
                         onClick={() => setActiveDialog("email")}
                         type="button"
                     >
                         <span className="flex flex-row-reverse items-center gap-4">
-                            <Image src={email} alt="" aria-hidden="true" />
                             <span className="text-xl">تعديل البريد الإلكتروني</span>
+                            <Image src={email} alt="" aria-hidden="true" />
                         </span>
                         <Image src={arrow} alt="" aria-hidden="true" />
                     </button>
                     <button
-                        className="flex w-full flex-row-reverse justify-between gap-4 text-right transition hover:opacity-70"
+                        className="flex w-full flex-row justify-between gap-4 text-right transition hover:opacity-70"
                         onClick={() => setActiveDialog("password")}
                         type="button"
                     >
                         <span className="flex flex-row-reverse items-center gap-4">
-                            <Image src={lock} alt="" aria-hidden="true" />
                             <span className="text-xl">تعديل كلمة المرور</span>
+                            <Image src={lock} alt="" aria-hidden="true" />
                         </span>
                         <Image src={arrow} alt="" aria-hidden="true" />
                     </button>

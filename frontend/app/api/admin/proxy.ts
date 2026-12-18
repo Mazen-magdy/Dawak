@@ -23,14 +23,13 @@ export async function proxyAdminRequest(
             { status: 401 },
         );
     }
-
     let body: string | undefined;
     if (method === "PATCH") {
         try {
             body = JSON.stringify(await request.json());
         } catch {
             return NextResponse.json(
-                { success: false, message: "Request body must be valid JSON." },
+                { success: false, message: "Unable to read request body." },
                 { status: 400 },
             );
         }
@@ -41,9 +40,14 @@ export async function proxyAdminRequest(
             method,
             headers: {
                 Authorization: `Bearer ${token}`,
-                ...(body ? { "Content-Type": "application/json" } : {}),
+                ...(body !== undefined
+                    ? {
+                        "Content-Type":
+                            request.headers.get("content-type") ?? "application/json",
+                    }
+                    : {}),
             },
-            ...(body ? { body } : {}),
+            ...(body !== undefined ? { body } : {}),
             cache: "no-store",
         });
 

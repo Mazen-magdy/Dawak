@@ -6,9 +6,11 @@ import PersonalInfo from "../pharmacyComponents/profile/PersonalInfo";
 import Privacy from "../pharmacyComponents/profile/Privacy";
 import AdminProfileEdit from "./AdminProfileEdit";
 import AdminProfileHead from "./AdminProfileHead";
+import AdminImageExplore from "./AdminImageExplore";
 
 export default function AdminProfileForm({ profile }: { profile: AdminProfile }) {
     const [modify, setModify] = useState(false);
+    const [modifyImage, setModifyImage] = useState(false);
 
     return (
         <div
@@ -18,8 +20,15 @@ export default function AdminProfileForm({ profile }: { profile: AdminProfile })
             {modify && (
                 <AdminProfileEdit profile={profile} setModify={setModify} />
             )}
+            {modifyImage && (
+                <AdminImageExplore
+                    img={profile.img}
+                    onClose={() => setModifyImage(false)}
+                />
+            )}
             <AdminProfileHead
                 onEdit={() => setModify(true)}
+                onImageEdit={() => setModifyImage(true)}
                 profile={profile}
             />
             <div className="flex w-full flex-col gap-4 px-8">

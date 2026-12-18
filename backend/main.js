@@ -6,6 +6,7 @@ import { createClient } from "@supabase/supabase-js";
 import "dotenv/config";
 
 
+import startRequestDispatchJob from "./services/startRequestDispatchJob.js";
 
 import authRouter from "./routers/auth.router.js";
 import adminRouter from "./routers/admin.router.js";
@@ -68,6 +69,10 @@ io.on("connection", (socket) => {
     console.log(`${accountType} disconnected:`, userId);
   });
 });
+
+/* Enabled cron schedular  */
+startRequestDispatchJob(io);
+
 
 /*io.on("connection", (socket) => {
   console.log("Socket connected:", socket.id);

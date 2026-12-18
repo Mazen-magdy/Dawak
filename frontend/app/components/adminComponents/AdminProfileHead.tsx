@@ -8,27 +8,28 @@ import type { AdminProfile } from "../../admin/getAdminProfile";
 type AdminProfileHeadProps = {
     profile: AdminProfile;
     onEdit: () => void;
+    onImageEdit: () => void;
 };
 
 export default function AdminProfileHead({
     profile,
     onEdit,
+    onImageEdit,
 }: AdminProfileHeadProps) {
     return (
         <div className="relative flex w-full flex-col items-center gap-4">
             <div className="relative h-70 w-full">
                 <Image
                     alt="صورة المدير"
-                    className="object-cover"
+                    className="h-full w-auto! place-self-center"
                     fill
-                    sizes="100vw"
                     src={profile.img || placeholder}
                     unoptimized
                 />
                 <button
-                    aria-label="تعديل بيانات الملف الشخصي"
+                    aria-label="تعديل صورة المدير"
                     className="absolute bottom-4 left-6 grid size-12 place-items-center rounded-full bg-white p-3 shadow-md transition hover:scale-105"
-                    onClick={onEdit}
+                    onClick={onImageEdit}
                     type="button"
                 >
                     <Image

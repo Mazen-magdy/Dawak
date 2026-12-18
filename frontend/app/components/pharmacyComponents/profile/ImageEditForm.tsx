@@ -7,6 +7,8 @@ type ImageEditFormProps = {
     previewUrl: string | null;
     selectedImage: File | null;
     loading: boolean;
+    imageLabel?: string;
+    fileInputId?: string;
     onClose: () => void;
     onImageChange: (event: ChangeEvent<HTMLInputElement>) => void;
     onSubmit: (event: FormEvent<HTMLFormElement>) => void;
@@ -17,6 +19,8 @@ export default function ImageEditForm({
     previewUrl,
     selectedImage,
     loading,
+    imageLabel = "الصيدلية",
+    fileInputId = "pharmacy-image-file",
     onClose,
     onImageChange,
     onSubmit,
@@ -25,8 +29,8 @@ export default function ImageEditForm({
         <form className="space-y-5 p-5 sm:p-6" onSubmit={onSubmit}>
             <div className="relative mx-auto aspect-square w-full max-w-80 overflow-hidden rounded-2xl bg-background sm:aspect-[3/1] sm:max-w-none">
                 <Image
-                    alt="معاينة صورة الصيدلية"
-                    className="object-cover"
+                    alt={`معاينة صورة ${imageLabel}`}
+                    className="h-full w-auto! place-self-center"
                     fill
                     sizes="(max-width: 640px) 90vw, 480px"
                     src={previewUrl || image || placeholder}
@@ -37,7 +41,7 @@ export default function ImageEditForm({
             <div className="space-y-3">
                 <label
                     className="flex min-h-14 cursor-pointer items-center justify-center gap-2 rounded-xl border border-accent/50 bg-background px-4 py-3 text-center font-bold text-primary transition hover:bg-state-color-blue"
-                    htmlFor="pharmacy-image-file"
+                    htmlFor={fileInputId}
                 >
                     <span aria-hidden="true">＋</span>
                     {selectedImage ? "اختيار صورة أخرى" : "اختيار صورة جديدة"}
@@ -45,7 +49,7 @@ export default function ImageEditForm({
                 <input
                     accept="image/*"
                     className="sr-only"
-                    id="pharmacy-image-file"
+                    id={fileInputId}
                     onChange={onImageChange}
                     type="file"
                 />

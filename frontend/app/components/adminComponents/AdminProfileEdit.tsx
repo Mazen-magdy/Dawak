@@ -11,7 +11,6 @@ import type { AdminProfile } from "../../admin/getAdminProfile";
 type EditData = {
     name: string;
     phone: string;
-    img: string;
     address: string;
     latitude: string;
     longitude: string;
@@ -39,7 +38,6 @@ export default function AdminProfileEdit({
     const [editData, setEditData] = useState<EditData>({
         name: profile.name,
         phone: profile.phone ?? "",
-        img: profile.img ?? "",
         address: profile.address ?? "",
         latitude: profile.latitude == null ? "" : String(profile.latitude),
         longitude: profile.longitude == null ? "" : String(profile.longitude),
@@ -56,8 +54,9 @@ export default function AdminProfileEdit({
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
                     name: editData.name,
-                    phone: editData.phone,
-                    img: editData.img || null,
+                    ...(editData.phone !== (profile.phone ?? "")
+                        ? { phone: editData.phone }
+                        : {}),
                     address: editData.address || null,
                     latitude: editData.latitude ? Number(editData.latitude) : null,
                     longitude: editData.longitude ? Number(editData.longitude) : null,
@@ -98,7 +97,7 @@ export default function AdminProfileEdit({
             >
                 <EditHeader
                     closeLabel="إغلاق نافذة تعديل الملف الشخصي"
-                    description="حدّث بياناتك الشخصية وصورة الملف الشخصي."
+                    description="حدّث بياناتك الشخصية وموقعك."
                     eyebrow="الملف الشخصي للمدير"
                     setModify={setModify}
                     title="تعديل البيانات"
@@ -141,23 +140,6 @@ export default function AdminProfileEdit({
                             />
                         </label>
                     </div>
-
-                    <label className="block text-sm font-bold text-grey-dark">
-                        رابط صورة الملف الشخصي
-                        <input
-                            className={fieldClassName}
-                            dir="ltr"
-                            name="img"
-                            onChange={(event) =>
-                                setEditData((current) => ({
-                                    ...current,
-                                    img: event.target.value,
-                                }))
-                            }
-                            type="url"
-                            value={editData.img}
-                        />
-                    </label>
 
                     <div className="space-y-2">
                         <p className="text-sm font-bold text-grey-dark">

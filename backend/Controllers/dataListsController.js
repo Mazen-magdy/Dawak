@@ -3,6 +3,7 @@
  * Get start and end of today using Africa/Cairo timezone.
  * Handles timezone offset and daylight-saving changes.
  */
+import getDistanceInKm from "../utils/getDistance.js"
 const getCairoDayRange = () => {
     const timeZone = "Africa/Cairo";
 
@@ -186,40 +187,12 @@ export const getPharmacies = async (req, res) => {
             }
             total = exactTotal ?? allPharmacies.length;
 
-            const getDistanceInKm = (pharmacy) => {
-                if (pharmacy.latitude == null || pharmacy.longitude == null) {
-                    return null;
-                }
-
-                const pharmacyLatitude = Number(pharmacy.latitude);
-                const pharmacyLongitude = Number(pharmacy.longitude);
-                if (
-                    !Number.isFinite(pharmacyLatitude) ||
-                    !Number.isFinite(pharmacyLongitude)
-                ) {
-                    return null;
-                }
-
-                const toRadians = (degrees) => degrees * Math.PI / 180;
-                const latitudeDifference = toRadians(pharmacyLatitude - latitude);
-                const longitudeDifference = toRadians(pharmacyLongitude - longitude);
-                const haversine =
-                    Math.sin(latitudeDifference / 2) ** 2 +
-                    Math.cos(toRadians(latitude)) *
-                    Math.cos(toRadians(pharmacyLatitude)) *
-                    Math.sin(longitudeDifference / 2) ** 2;
-                const boundedHaversine = Math.min(1, Math.max(0, haversine));
-
-                return 6371 * 2 * Math.atan2(
-                    Math.sqrt(boundedHaversine),
-                    Math.sqrt(1 - boundedHaversine)
-                );
-            };
+            
 
             pharmacies = allPharmacies
                 .map((pharmacy) => ({
                     pharmacy,
-                    distance: getDistanceInKm(pharmacy)
+                    distance: getDistanceInKm(pharmacy, {latitude, longitude})
                 }))
                 .sort((left, right) => {
                     if (left.distance == null && right.distance != null) return 1;
