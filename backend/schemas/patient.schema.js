@@ -29,3 +29,8 @@ export const updatePatientProfileSchema = z.object({
 
 // Reject fields that are not allowed in profile updates
 }).strict();
+
+export const emailSchema = z.object({
+    // Email: must be a valid email format
+    email: z.string().email("البريد الإلكتروني غير صحيح")
+});

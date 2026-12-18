@@ -1,5 +1,7 @@
 
 import { updatePharmacyProfileSchema } from "../schemas/pharmacy.schema.js";
+import { getUserSupabase } from "./authController.js";
+import { emailSchema } from "../schemas/patient.schema.js";
 import { supabaseAuth } from "../Controllers/authController.js";
 import { z } from "zod";
 
@@ -83,79 +85,228 @@ export const updatePharmacyProfile = async (req, res) => {
 };
 
 
-// Update pharmacy email
+// Update pharmacy email and send verification OTP
+
 export const updatePharmacyEmail = async (req, res) => {
     try {
-        const id = req.user.id;
         const { email } = req.body;
 
-        if (!id) {
+        console.log("[Update Pharmacy Email] Request received.");
+
+        // Validate email using Zod
+        const emailValidation = emailSchema.safeParse({ email });
+
+        if (!emailValidation.success) {
+            console.warn("[Update Pharmacy Email] Email validation failed.");
+
             return res.status(400).json({
                 success: false,
-                message: "Invalid authenticated user."
+                message: "البريد الإلكتروني غير صحيح.",
             });
         }
 
-        // Validate email
-        const emailSchema = z.string().email();
+        // Check refresh token
+        if (!req.refreshToken) {
+            console.warn("[Update Pharmacy Email] Refresh token is missing.");
 
-        if (!emailSchema.safeParse(email).success) {
+            return res.status(401).json({
+                success: false,
+                message: "Refresh token is required.",
+            });
+        }
+
+        // Create a user-specific Supabase client
+        const userSupabase = getUserSupabase();
+
+        // Restore the user's session
+        const { error: sessionError } =
+            await userSupabase.auth.setSession({
+                access_token: req.accessToken,
+                refresh_token: req.refreshToken,
+            });
+
+        if (sessionError) {
+            console.error(
+                "[Update Pharmacy Email] Session error:",
+                sessionError.message
+            );
+
+            return res.status(401).json({
+                success: false,
+                message: "جلسة المستخدم غير صالحة.",
+            });
+        }
+
+        console.log("[Update Pharmacy Email] Session restored successfully.");
+
+        // Send verification OTP to the new email
+        const { error } = await userSupabase.auth.updateUser({
+            email,
+        });
+
+        if (error) {
+            console.error(
+                "[Update Pharmacy Email] Email change request failed:",
+                error.message
+            );
+
             return res.status(400).json({
                 success: false,
-                message: "Please provide a valid email address."
+                message: "تعذر إرسال رمز التحقق إلى البريد الإلكتروني الجديد.",
             });
         }
 
-        // Update email in Supabase Auth
-        const { data: authData, error: authError } =
-            await req.supabase.auth.admin.updateUserById(id, {
-                email,
-                email_confirm: true
-            });
-
-        if (authError) {
-            return res.status(400).json({
-                success: false,
-                message: authError.message
-            });
-        }
-
-        // Update pharmacy table
-        const { data: pharmacyData, error: pharmacyError } =
-            await req.supabase
-                .from("pharmacy")
-                .update({
-                    email,
-                    last_modified: new Date().toISOString()
-                })
-                .eq("id", id)
-                .select()
-                .single();
-
-        if (pharmacyError) {
-            console.error("Pharmacy email update error:", pharmacyError);
-
-            return res.status(500).json({
-                success: false,
-                message: "Auth email updated, but pharmacy email update failed."
-            });
-        }
+        console.log("[Update Pharmacy Email] Verification OTP sent successfully.");
 
         return res.status(200).json({
             success: true,
-            message: "Email updated successfully.",
-            data: {
-                pharmacy: pharmacyData,
-                auth_email: authData.user.email
-            }
+            message:
+                "تم إرسال رمز التحقق إلى بريدك الإلكتروني الجديد، برجاء مراجعة بريدك.",
         });
 
     } catch (error) {
-        console.error("Update pharmacy email error:", error);
+        console.error(
+            "[Update Pharmacy Email] Server error:",
+            error.message
+        );
 
         return res.status(500).json({
             success: false,
-            message: "Internal server error."
+            message: "حدث خطأ في السيرفر، حاول مرة أخرى.",
+        });
+    }
+};
+
+
+// Verify pharmacy email and update the pharmacy table
+
+export const verifyPharmacyEmail = async (req, res) => {
+    try {
+        const id = req.user.id;
+        const { email, otp } = req.body;
+
+        console.log("[Verify Pharmacy Email] Request received.");
+
+        // Validate email and OTP
+        const emailValidation = emailSchema.safeParse({ email });
+
+        if (!emailValidation.success || !otp) {
+            console.warn("[Verify Pharmacy Email] Invalid email or OTP.");
+
+            return res.status(400).json({
+                success: false,
+                message: "البريد الإلكتروني أو رمز التحقق غير صحيح.",
+            });
+        }
+
+        // Check refresh token
+        if (!req.refreshToken) {
+            console.warn("[Verify Pharmacy Email] Refresh token is missing.");
+
+            return res.status(401).json({
+                success: false,
+                message: "Refresh token is required.",
+            });
+        }
+
+        // Create a user-specific Supabase client
+        const userSupabase = getUserSupabase();
+
+        // Restore the user's session
+        const { error: sessionError } =
+            await userSupabase.auth.setSession({
+                access_token: req.accessToken,
+                refresh_token: req.refreshToken,
+            });
+
+        if (sessionError) {
+            console.error(
+                "[Verify Pharmacy Email] Session error:",
+                sessionError.message
+            );
+
+            return res.status(401).json({
+                success: false,
+                message: "جلسة المستخدم غير صالحة.",
+            });
+        }
+
+        console.log("[Verify Pharmacy Email] Session restored successfully.");
+
+        // Verify OTP sent to the new email
+        const { data, error: verifyError } =
+            await userSupabase.auth.verifyOtp({
+                email,
+                token: otp,
+                type: "email_change",
+            });
+
+        if (verifyError) {
+            console.error(
+                "[Verify Pharmacy Email] OTP verification failed:",
+                verifyError.message
+            );
+
+            return res.status(400).json({
+                success: false,
+                message: "رمز التحقق غير صحيح أو منتهي الصلاحية.",
+            });
+        }
+
+        console.log("[Verify Pharmacy Email] OTP verified successfully.");
+
+        // Confirm that Supabase Auth updated the email
+        if (data.user.email !== email) {
+            console.error(
+                "[Verify Pharmacy Email] Auth email mismatch:",
+                data.user.email
+            );
+
+            return res.status(400).json({
+                success: false,
+                message: "تم التحقق لكن لم يتم تحديث البريد الإلكتروني في Auth.",
+            });
+        }
+
+        console.log("[Verify Pharmacy Email] Auth email updated successfully.");
+
+        // Update pharmacy table using the admin client
+        const { error: updateError } = await req.supabase
+            .from("pharmacy")
+            .update({
+                email,
+                last_modified: new Date().toISOString(),
+            })
+            .eq("id", id);
+
+        if (updateError) {
+            console.error(
+                "[Verify Pharmacy Email] Pharmacy table update failed:",
+                updateError.message
+            );
+
+            return res.status(500).json({
+                success: false,
+                message: "تم تأكيد البريد الإلكتروني ولكن تعذر تحديث بيانات الصيدلية.",
+            });
+        }
+
+        console.log("[Verify Pharmacy Email] Pharmacy email updated successfully.");
+
+        return res.status(200).json({
+            success: true,
+            message: "تم تأكيد البريد الإلكتروني وتحديثه بنجاح.",
+        });
+
+    } catch (error) {
+        console.error(
+            "[Verify Pharmacy Email] Server error:",
+            error.message
+        );
+
+        return res.status(500).json({
+            success: false,
+            message: "حدث خطأ في السيرفر، حاول مرة أخرى.",
         });
     }
 };

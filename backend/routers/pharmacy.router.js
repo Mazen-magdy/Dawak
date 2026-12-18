@@ -6,6 +6,7 @@ import getPharmacyProfile from "../Controllers/getPharmacyProfile.js";
 import {
     updatePharmacyProfile,
     updatePharmacyEmail,
+    verifyPharmacyEmail,
     updatePharmacyPassword
 } from "../Controllers/updatePharmacyProfile.js";
 
@@ -29,10 +30,13 @@ pharmacyRouter.patch("/profile", updatePharmacyProfile);
 // Update pharmacy email
 pharmacyRouter.patch("/profile/email", updatePharmacyEmail);
 
-//Update pharmact password
+// Verify pharmacy email
+pharmacyRouter.patch("/profile/verify-email", verifyPharmacyEmail);
+
+//Update pharmacy password
 pharmacyRouter.patch("/profile/password", updatePharmacyPassword);
 
-// Get patient profile
+// Get pharmacy profile
 pharmacyRouter.get("pharmacy/profile", getPharmacyProfile);
 
 export default pharmacyRouter;

@@ -22,6 +22,10 @@ const authMiddleware = async (req, res, next) => {
                 message: "Authentication token is required."
             });
         }
+        
+        // Store the access token in the request object for later use
+        req.accessToken = token;
+        req.refreshToken = req.headers["x-refresh-token"];
 
         // Verify the access token with Supabase Auth
         const { data, error } = await req.supabase.auth.getUser(token);
