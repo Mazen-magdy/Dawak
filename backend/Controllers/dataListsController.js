@@ -531,6 +531,7 @@ export const getPharmacyRequests = async (req, res) => {
                 .from("request")
                 .select("id")
                 .eq("status", "pending")
+                .contains("visited_pharmacies", [pharmacyId])
                 .gte("created_at", start)
                 .lt("created_at", end);
 
@@ -557,7 +558,8 @@ export const getPharmacyRequests = async (req, res) => {
                     "id, created_at, name, image, status",
                     { count: "exact" }
                 )
-                .eq("status", "pending");
+                .eq("status", "pending")
+                .contains("visited_pharmacies", [pharmacyId]);
 
             if (todayOnly) {
                 requestsQuery = requestsQuery
@@ -736,3 +738,4 @@ export const getRequestById = async (req, res) =>{
     }
     return res.status(200).json({"message": true, data : request_data});
 }
+
