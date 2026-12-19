@@ -11,7 +11,7 @@ type requestCardData = {
     date_day : string 
     date_month : string 
     date_year : string
-    status : boolean
+    status : "completed" | "expired" | "pending"
     available : boolean
     latest : boolean
     image? : string | null

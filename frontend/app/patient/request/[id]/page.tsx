@@ -11,13 +11,14 @@ import Responses from "@/app/components/patientComponents/request/Responses"
 import usePatientResponseSocket from "@/app/components/patientComponents/usePatientResponseSocket"
 import type { PharmacyResponse } from "@/app/components/patientComponents/request/types"
 import { usePatientRequests } from "../../context"
+import VisitedPharmacies from "@/app/components/patientComponents/request/VisitedPharmacies"
 
 
-type RequestDetails = {
+export type RequestDetails = {
     id: number
     name: string | null
     image: string | null
-    status: string
+    status : "completed" | "expired" | "pending" 
     created_at: string
     patient_id: string
     visited_pharmacies: unknown[]
@@ -63,7 +64,8 @@ function RequestContent() {
                 if (!result.data) {
                     throw new Error("Request data was not returned")
                 }
-
+                console.log(result.data);
+                
                 if (!cancelled) {
                     setRequest(result.data)
                 }
@@ -104,10 +106,12 @@ function RequestContent() {
             <Header
                 title={request.name ?? "طلب دواء من صورة"}
                 date={new Date(request.created_at)}
-                status={request.status === "completed"}
+                status={request.status}
                 image={request.image}
             />
             <Responses key={request.id} responses={request.responses} />
+
+        <VisitedPharmacies request={request}/>
         </div>
     )
 }

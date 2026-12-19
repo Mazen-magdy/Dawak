@@ -52,7 +52,8 @@ import socketAuthMiddleware from "./middlewares/socketAuthMiddleware.js";
 io.use(socketAuthMiddleware);
 
 io.on("connection", (socket) => {
-
+  console.log(socket.user);
+  
   // Get the authenticated user's ID and account type
   const userId = socket.user.id;
   const accountType = socket.user.user_metadata.account_type;

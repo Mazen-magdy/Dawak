@@ -1,5 +1,6 @@
 import Image from "next/image"
 
+import completeIcon from "../../../Icons/patient/complete.svg"
 import expired from "../../../Icons/pharmacy/expired.svg"
 function Active(){
     return <div className="flex flex-row flex-row-reverse items-center justify-center gap-2 rounded-full border border-grey-25 bg-state-color-green/[40%] px-3 py-1">
@@ -14,13 +15,18 @@ function Expired(){
         منتهي
     </div>
 }
-
+function Completed(){
+    return <div className="flex flex-row flex-row-reverse items-center justify-between gap-2 px-2 bg-state-color-blue rounded-[30px]  p-1 px-5 text-grey">
+        <Image src={completeIcon} alt="complete" />
+        مكتمل
+    </div>
+}
 export default function Status({
     status,
     available,
     unavailable = false,
 }: {
-    status: boolean
+    status : "completed" | "expired" | "pending"
     available: boolean
     unavailable?: boolean
 })
@@ -31,10 +37,13 @@ export default function Status({
         </p>
         <div className="*:hover:scale-105 *:transition-all">
             {
-                status && !unavailable && <Active />
+                status == "pending" && !unavailable && <Active />
             }
             {
-                !status && !unavailable && <Expired />
+                status == "expired" && !unavailable && <Expired />
+            }
+            {
+                status == "completed" && !unavailable && <Completed />     
             }
         </div>
     </div>

@@ -11,12 +11,13 @@ type requestCardData = {
     date_day : string 
     date_month : string 
     date_year : string
-    status : boolean
+    status : "completed" | "expired" | "pending"
     accepted : number
     rejected : number 
 }
 export default function RequestsCard(data: requestCardData)
 {
+    console.log(data);
     
     return <Link
     href={`/patient/request/${data.id}`}

@@ -13,6 +13,7 @@ type IncomingRequest = {
     id: string | number
     name?: string | null
     image?: string | null
+    status : "completed" | "expired" | "pending"
     created_at: string
     has_responded?: boolean
     unavailable?: boolean
@@ -370,7 +371,7 @@ export default function LatestRequests({ accessToken, view }: LatestRequestsProp
                         date_day={date.day}
                         date_month={date.month}
                         date_year={date.year}
-                        status={true}
+                        status={request.status}
                         available={request.has_responded === true && request.unavailable !== true}
                         latest={index === 0}
                         image={request.image}

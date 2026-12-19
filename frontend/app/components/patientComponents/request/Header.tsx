@@ -13,9 +13,11 @@ export default function Header({
 }: {
     title: string
     date: Date
-    status: boolean
+    status: "completed" | "expired" | "pending"
     image: string | null
 }) {
+    console.log(status);
+    
     return (
         <div
             className="my-5 flex w-full flex-col items-start justify-between gap-4 rounded-2xl bg-primary px-4 py-3 text-white"
@@ -27,19 +29,19 @@ export default function Header({
                     
                     <div
                         className={`flex shrink-0 min-w-fit items-center gap-1 rounded-full px-5 py-1 text-xs ${
-                            status
+                            status == "completed"
                                 ? "bg-accent text-white"
-                                : "bg-state-color-red text-primary"
+                                : (status == "pending"? "bg-grey text-white": "bg-state-color-red text-primary")
                         }`}
                     >
-                        {status && (
+                        {status == "completed" && (
                             <Image
                                 src={complete}
                                 alt=""
                                 className="brightness-0 invert"
                             />
                         )}
-                        <span>{status ? "مكتمل" : "قيد الانتظار"}</span>
+                        <span>{status == "completed" ? "مكتمل" : (status == "expired"? "انتهى": "قيد الانتظار")}</span>
                     </div>
                 </div>
             </div>

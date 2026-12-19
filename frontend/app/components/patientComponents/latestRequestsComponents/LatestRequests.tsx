@@ -77,7 +77,8 @@ export default function LatestRequests({ view }: LatestRequestsProps) {
                 if (view === "all" && !result.result.pagination) {
                     throw new Error('تعذر تحميل بيانات صفحات الطلبات.')
                 }
-
+                console.log(result.result.requests);
+                
                 setRequests(result.result.requests)
                 setPagination(result.result.pagination ?? null)
             } catch (loadError) {
@@ -154,7 +155,7 @@ export default function LatestRequests({ view }: LatestRequestsProps) {
                         date_day={dateParts.day}
                         date_month={dateParts.month}
                         date_year={dateParts.year}
-                        status={request.status === 'pending'}
+                        status={request.status}
                         accepted={request.responses.filter((response) => response.status).length}
                         rejected={request.responses.filter((response) => !response.status).length}
                     />

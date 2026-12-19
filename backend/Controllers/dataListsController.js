@@ -530,7 +530,7 @@ export const getPharmacyRequests = async (req, res) => {
             await req.supabase
                 .from("request")
                 .select("id")
-                .eq("status", "pending")
+                // .eq("status", "pending")
                 .contains("visited_pharmacies", [pharmacyId])
                 .gte("created_at", start)
                 .lt("created_at", end);
@@ -558,7 +558,7 @@ export const getPharmacyRequests = async (req, res) => {
                     "id, created_at, name, image, status",
                     { count: "exact" }
                 )
-                .eq("status", "pending")
+                // .eq("status", "pending")
                 .contains("visited_pharmacies", [pharmacyId]);
 
             if (todayOnly) {
@@ -714,12 +714,24 @@ export const getRequestById = async (req, res) =>{
     if(error){
         return res.status(500).json({status : false, message: error})
     }
+    const { data: visitedPharmacies, error: visitErr } = await req.supabase
+    .from("pharmacy")
+    .select("*")
+    .in("id", data[0].visited_pharmacies);
+    if(visitErr){
+        console.log("visit err",visitErr);
+    }
+    console.log(visitedPharmacies);
+    data[0].visited_pharmacies = visitedPharmacies;
+    console.log(data[0]);
     const {data: responses, error: resError} = await req.supabase.from("response")
     .select()
     .eq("request_id", data[0].id);
     if(resError){
         return res.status(500).json({status : false, message: resError})
     }
+    console.log("responses\n", responses);
+    
     responses.forEach(async element => {
         const {data : pharmacy, error : pharmError} = await req.supabase.from("pharmacy")
         .select()
@@ -734,7 +746,7 @@ export const getRequestById = async (req, res) =>{
     });
     console.log("responoses after filter",responses);
     let request_data = {...data[0],
-        responses : data,
+        responses
     }
     return res.status(200).json({"message": true, data : request_data});
 }
