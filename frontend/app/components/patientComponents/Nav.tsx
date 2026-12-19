@@ -24,7 +24,7 @@ function LargeWindow()
 function SmallWindow({setter, state} : {setter : Dispatch<SetStateAction<number>>, state :number})
 {
     return <div className=" flex flex-row flex-row-reverse justify-end gap-5 items-center *:cursor-pointer *:hover:scale-105">
-        <Image src={notification} alt="notification" />
+
         <Image src={menu} alt="menu" onClick={()=> setter(!state as unknown as number)}/>
     </div>
 }
