@@ -24,21 +24,20 @@ const sendPushNotification = async (payload) => {
     return result;
 };
 
-// Notify all pharmacies
 export const notifyPharmacies = async ({
+    pharmacyIds,
     title,
     message,
     data = {},
 }) => {
+    if (!Array.isArray(pharmacyIds) || pharmacyIds.length === 0) {
+        throw new Error("Cannot notify pharmacies without recipient IDs.");
+    }
+
     return sendPushNotification({
-        filters: [
-            {
-                field: "tag",
-                key: "account_type",
-                relation: "=",
-                value: "pharmacy",
-            },
-        ],
+        include_aliases: {
+            external_id: pharmacyIds,
+        },
         headings: { en: title },
         contents: { en: message },
         data,

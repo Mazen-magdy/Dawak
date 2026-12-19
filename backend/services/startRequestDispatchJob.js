@@ -41,6 +41,7 @@ export default function startRequestDispatchJob(io) {
 
             // 4. نبعت الـ Notification بعد ما نتأكد إن فيه صيدليات فعلاً
             await notifyPharmacies({
+                pharmacyIds: pharmacies.map((pharmacy) => pharmacy.id),
                 title: "طلب دواء جديد",
                 message: "يوجد طلب دواء جديد من أحد المرضى. اضغط للاطلاع على التفاصيل.",
                 data: {

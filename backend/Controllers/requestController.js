@@ -57,7 +57,7 @@ export const createRequest = async (req, res) => {
         // Check if pharmacies were fetched successfully
         if (pharmaciesError) {
             console.error("Fetch pharmacies error:", pharmaciesError);
-        } else {
+        } else if (pharmacies?.length) {
 
             // Send the new request to each active pharmacy
             pharmacies.forEach((pharmacy) => {
@@ -66,7 +66,16 @@ export const createRequest = async (req, res) => {
                     .to(`pharmacy_${pharmacy.id}`)
                     .emit("new_request", data);
             });
-            
+
+            await notifyPharmacies({
+                pharmacyIds: pharmacies.map((pharmacy) => pharmacy.id),
+                title: "طلب دواء جديد",
+                message: "يوجد طلب دواء جديد من أحد المرضى. اضغط للاطلاع على التفاصيل.",
+                data: {
+                    type: "new_request",
+                    request_id: String(data.id),
+                },
+            });
         }
 
         // const { data: pharmacies, error: pharmaciesError } = await supabase.rpc('get_next_pharmacies_for_request', {
@@ -86,16 +95,6 @@ export const createRequest = async (req, res) => {
         //     });
 
         // }
-
-
-        await notifyPharmacies({
-            title: "طلب دواء جديد",
-            message: "يوجد طلب دواء جديد من أحد المرضى. اضغط للاطلاع على التفاصيل.",
-            data: {
-                type: "new_request",
-                request_id: String(data.id),
-            },
-        });
         // Send success response with the created request
         return res.status(201).json({
             success: true,
