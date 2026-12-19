@@ -1,16 +1,22 @@
 import ResponseCard from "./ResponseCard"
-import ResponsesEmpty from "./ResponsesEmpty"
+import ResponsesEmpty, { ResponsesExpired } from "./ResponsesEmpty"
 import type { PharmacyResponse } from "./types"
 
 export default function ResponsesList({
     responses,
+    requestStatus
 }: {
-    responses: PharmacyResponse[]
+    responses: PharmacyResponse[],
+    requestStatus : "completed" | "expired" | "pending"
 }) {
-    if (responses.length === 0) {
+    console.log(requestStatus);
+    
+    if (responses.length === 0 && requestStatus == 'pending') {
         return <ResponsesEmpty />
     }
-
+    else if(responses.length === 0 && requestStatus == "expired"){
+        return <ResponsesExpired />
+    }
     return (
         <div className="flex w-full flex-col gap-3">
             {responses.map(response => (

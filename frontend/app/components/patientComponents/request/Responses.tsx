@@ -6,8 +6,10 @@ import type { PharmacyResponse } from "./types"
 
 export default function Responses({
     responses,
+    requestStatus
 }: {
     responses: PharmacyResponse[]
+    requestStatus : "completed" | "expired" | "pending"
 }) {
     const [allResponses] = useState(responses)
     const [filteredResponses, setFilteredResponses] = useState(responses)
@@ -18,7 +20,9 @@ export default function Responses({
                 responses={allResponses}
                 setFilteredresponses={setFilteredResponses}
             />
-            <ResponsesList responses={filteredResponses} />
+            <ResponsesList responses={filteredResponses}
+                requestStatus={requestStatus}
+            />
         </>
     )
 }

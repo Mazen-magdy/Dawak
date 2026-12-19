@@ -109,7 +109,7 @@ function RequestContent() {
                 status={request.status}
                 image={request.image}
             />
-            <Responses key={request.id} responses={request.responses} />
+            <Responses key={request.id} responses={request.responses} requestStatus={request.status} />
 
         <VisitedPharmacies request={request}/>
         </div>
