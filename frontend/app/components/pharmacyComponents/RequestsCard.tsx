@@ -8,7 +8,10 @@ import { useState } from "react"
 type requestCardData = {
     request_id : string | number
     name : string
-    date_day : string 
+    date_second : string 
+    date_minute : string 
+    date_hour : string
+    date_day : string  
     date_month : string 
     date_year : string
     status : "completed" | "expired" | "pending"
@@ -36,6 +39,12 @@ export default function RequestsCard(data: requestCardData)
             <span>{data.date_day}</span>
             <span>{data.date_month}</span>
             <span>{data.date_year}</span>
+            <div className="flex flex-row  gap-0!">
+            <span>{data.date_hour}</span>
+            <span>:{data.date_minute}</span>
+            <span>:{data.date_second}</span>
+            </div>
+
         </div>
         {data.image && (
             <a

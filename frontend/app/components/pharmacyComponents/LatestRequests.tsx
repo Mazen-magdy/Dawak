@@ -82,10 +82,13 @@ function mergeRequests(incoming: IncomingRequest[], current: IncomingRequest[]):
 function getDateParts(value: string) {
     const date = new Date(value)
     return {
+        second : new Intl.DateTimeFormat('ar-EG', { second: '2-digit' }).format(date),
+        minute : new Intl.DateTimeFormat('ar-EG', { minute: '2-digit' }).format(date),
+        hour : new Intl.DateTimeFormat('ar-EG', { hour: '2-digit' }).format(date),
         day: new Intl.DateTimeFormat('ar-EG', { day: 'numeric' }).format(date),
         month: new Intl.DateTimeFormat('ar-EG', { month: 'long' }).format(date),
         year: new Intl.DateTimeFormat('ar-EG', { year: 'numeric' }).format(date),
-    }
+    }   
 }
 
 export default function LatestRequests({ accessToken, view }: LatestRequestsProps) {
@@ -368,6 +371,9 @@ export default function LatestRequests({ accessToken, view }: LatestRequestsProp
                         request_id={request.id}
                         key={request.id}
                         name={request.name?.trim() || 'طلب بصورة روشتة'}
+                        date_second={date.second}
+                        date_minute={date.minute}
+                        date_hour={date.hour}
                         date_day={date.day}
                         date_month={date.month}
                         date_year={date.year}

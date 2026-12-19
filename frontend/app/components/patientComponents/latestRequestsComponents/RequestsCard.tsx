@@ -8,6 +8,9 @@ import Link from "next/link";
 type requestCardData = {
     id : string
     name : string
+    date_second : string 
+    date_minute : string 
+    date_hour : string 
     date_day : string 
     date_month : string 
     date_year : string
@@ -27,11 +30,16 @@ export default function RequestsCard(data: requestCardData)
             <h1 className="name flex flex-row flex-row-reverse gap-2 text-primary" lang="ar">{data.name}</h1>
             <Status status={data.status} />
         </div>
-        <div className="Date flex flex-row justify-baseline flex-row-reverse gap-2 text-grey" lang="ar"> 
+        <div className="Date flex flex-row items-center justify-baseline flex-row-reverse gap-2 text-grey" lang="ar"> 
             <Image src={calender} alt="date" />
             <p className="day">{data.date_day}</p>
             <p className="month">{data.date_month}</p>
             <p className="year">{data.date_year}</p>
+            <div className="flex flex-row items-center gap-0!">
+                <p>{data.date_hour}</p>
+                <p>:{data.date_minute}</p>
+                <p>:{data.date_second}</p>
+            </div>
         </div>
         <div className="flex flex-row flex-row-reverse justify-between items-center">
             <div className="info">

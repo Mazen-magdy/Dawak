@@ -140,8 +140,11 @@ export default function LatestRequests({ view }: LatestRequestsProps) {
             {requests.map((request) => {
                 const date = new Date(request.created_at)
                 const dateParts = Number.isNaN(date.getTime())
-                    ? { day: '—', month: '', year: '' }
+                    ? { day: '—', month: '', year: '', hour: '', minute: '', second: '' }
                     : {
+                        second : new Intl.DateTimeFormat('ar-EG', { second: '2-digit' }).format(date),
+                        minute : new Intl.DateTimeFormat('ar-EG', { minute: '2-digit' }).format(date),
+                        hour : new Intl.DateTimeFormat('ar-EG', { hour: '2-digit' }).format(date),
                         day: new Intl.DateTimeFormat('ar-EG', { day: 'numeric' }).format(date),
                         month: new Intl.DateTimeFormat('ar-EG', { month: 'long' }).format(date),
                         year: new Intl.DateTimeFormat('ar-EG', { year: 'numeric' }).format(date),
@@ -152,6 +155,9 @@ export default function LatestRequests({ view }: LatestRequestsProps) {
                         key={request.id}
                         id={String(request.id)}
                         name={request.name?.trim() || 'طلب بصورة روشتة'}
+                        date_second={dateParts.second}
+                        date_minute={dateParts.minute}
+                        date_hour={dateParts.hour}
                         date_day={dateParts.day}
                         date_month={dateParts.month}
                         date_year={dateParts.year}
