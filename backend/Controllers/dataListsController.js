@@ -187,12 +187,12 @@ export const getPharmacies = async (req, res) => {
             }
             total = exactTotal ?? allPharmacies.length;
 
-            
+
 
             pharmacies = allPharmacies
                 .map((pharmacy) => ({
                     pharmacy,
-                    distance: getDistanceInKm(pharmacy, {latitude, longitude})
+                    distance: getDistanceInKm(pharmacy, { latitude, longitude })
                 }))
                 .sort((left, right) => {
                     if (left.distance == null && right.distance != null) return 1;
@@ -701,53 +701,143 @@ export const allrequests = async (req, res) => {
 /**
  *  Get request details
  */
-export const getRequestById = async (req, res) =>{
-    const {id : request_id} = req.params;
-    console.log(request_id)
-    if(!request_id){
-        return res.status(400).json({status : false,
-            message:"invalid request_id"});
-    }
-    const {data, error} = await req.supabase.from("request")
-                        .select()
-                        .eq("id", request_id)
-    if(error){
-        return res.status(500).json({status : false, message: error})
-    }
-    const { data: visitedPharmacies, error: visitErr } = await req.supabase
-    .from("pharmacy")
-    .select("*")
-    .in("id", data[0].visited_pharmacies);
-    if(visitErr){
-        console.log("visit err",visitErr);
-    }
-    console.log(visitedPharmacies);
-    data[0].visited_pharmacies = visitedPharmacies;
-    console.log(data[0]);
-    const {data: responses, error: resError} = await req.supabase.from("response")
-    .select()
-    .eq("request_id", data[0].id);
-    if(resError){
-        return res.status(500).json({status : false, message: resError})
-    }
-    console.log("responses\n", responses);
-    
-    responses.forEach(async element => {
-        const {data : pharmacy, error : pharmError} = await req.supabase.from("pharmacy")
-        .select()
-        .eq("id", element.pharmacy_id);
+// export const getRequestById = async (req, res) =>{
+//     const {id : request_id} = req.params;
+//     console.log(request_id)
+//     if(!request_id){
+//         return res.status(400).json({status : false,
+//             message:"invalid request_id"});
+//     }
+//     const {data, error} = await req.supabase.from("request")
+//                         .select()
+//                         .eq("id", request_id)
+//     if(error){
+//         return res.status(500).json({status : false, message: error})
+//     }
+//     const { data: visitedPharmacies, error: visitErr } = await req.supabase
+//     .from("pharmacy")
+//     .select("*")
+//     .in("id", data[0].visited_pharmacies);
+//     if(visitErr){
+//         console.log("visit err",visitErr);
+//     }
+//     console.log(visitedPharmacies);
+//     data[0].visited_pharmacies = visitedPharmacies;
+//     console.log(data[0]);
+//     const {data: responses, error: resError} = await req.supabase.from("response")
+//     .select()
+//     .eq("request_id", data[0].id);
+//     if(resError){
+//         return res.status(500).json({status : false, message: resError})
+//     }
+//     console.log("responses\n", responses);
 
-        if(pharmError){
-            return res.status(500).json({status : false, message: pharmError})
+//     responses.forEach(async element => {
+//         const {data : pharmacy, error : pharmError} = await req.supabase.from("pharmacy")
+//         .select()
+//         .eq("id", element.pharmacy_id);
+
+//         if(pharmError){
+//             return res.status(500).json({status : false, message: pharmError})
+//         }
+//         element.pharmacy = pharmacy[0];
+//         console.log(element);
+//         delete element.pharmacy_id;
+//     });
+//     console.log("responoses after filter",responses);
+//     let request_data = {...data[0],
+//         responses
+//     }
+//     return res.status(200).json({"message": true, data : request_data});
+// }
+
+
+
+
+export const getRequestById = async (req, res) => {
+    try {
+        const { id: request_id } = req.params;
+
+        // Validate request ID
+        if (!request_id) {
+            return res.status(400).json({
+                status: false,
+                message: "Invalid request_id"
+            });
         }
-        element.pharmacy = pharmacy[0];
-        console.log(element);
-        delete element.pharmacy_id;
-    });
-    console.log("responoses after filter",responses);
-    let request_data = {...data[0],
-        responses
+
+        // Get request details
+        const { data: request, error: requestError } = await req.supabase
+            .from("request")
+            .select("*")
+            .eq("id", request_id)
+            .single();
+
+        if (requestError) {
+            return res.status(500).json({
+                status: false,
+                message: requestError.message
+            });
+        }
+
+        // Get visited pharmacies
+        let visitedPharmacies = [];
+
+        if (request.visited_pharmacies?.length > 0) {
+            const { data, error } = await req.supabase
+                .from("pharmacy")
+                .select("*")
+                .in("id", request.visited_pharmacies);
+
+            if (error) {
+                return res.status(500).json({
+                    status: false,
+                    message: error.message
+                });
+            }
+
+            visitedPharmacies = data;
+        }
+
+        // Get responses with related pharmacy details
+        const { data: responses, error: responsesError } =
+            await req.supabase
+                .from("response")
+                .select(`
+                    *,
+                    pharmacy (
+                        *
+                    )
+                `)
+                .eq("request_id", request_id);
+
+        if (responsesError) {
+            return res.status(500).json({
+                status: false,
+                message: responsesError.message
+            });
+        }
+
+        // Build final response
+        const request_data = {
+            ...request,
+            visited_pharmacies: visitedPharmacies,
+            responses: responses ?? []
+        };
+
+        return res.status(200).json({
+            status: true,
+            data: request_data
+        });
+
+    } catch (error) {
+        console.error("getRequestById error:", error);
+
+        return res.status(500).json({
+            status: false,
+            message: "Internal server error"
+        });
     }
-    return res.status(200).json({"message": true, data : request_data});
-}
+};
+
 
