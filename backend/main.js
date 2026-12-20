@@ -58,6 +58,8 @@ io.on("connection", (socket) => {
   const userId = socket.user.id;
   const accountType = socket.user.user_metadata.account_type;
 
+
+  
   // Create a private room for this user
   const roomName = `${accountType}_${userId}`;
 
