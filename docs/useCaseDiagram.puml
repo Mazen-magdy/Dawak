@@ -1,41 +1,129 @@
-@startuml
-left to right direction
-skinparam packageStyle rectangle
+' @startuml
+' left to right direction
+' skinparam packageStyle rectangle
 
-actor "Guest / Public User" as Guest
+' actor "Guest / Public User" as Guest
+' actor "Patient" as Patient
+' actor "Pharmacy" as Pharmacy
+' actor "Admin" as Admin
+
+' rectangle "Dawak Platform" {
+'   ' Public & Auth
+'   usecase "Explore Public Pharmacy Directory\n(GET /data-lists/pharmacies)" as UC_Dir
+'   usecase "Patient Signup\n(POST /auth/patient/signup)" as UC_PatSign
+'   usecase "Pharmacy Signup + Document PDF\n(POST /auth/pharmacy/signup)" as UC_PharSign
+'   usecase "Verify / Resend Signup OTP" as UC_OTP
+'   usecase "Login (HTTP-only cookie / Bearer)" as UC_Login
+'   usecase "Recover / Reset Password" as UC_Reset
+
+'   ' Patient
+'   usecase "Manage Patient Profile,\nEmail, Password & Image" as UC_PatProf
+'   usecase "Create Medication Request\n(name and/or prescription image)" as UC_CreateReq
+'   usecase "View Request Details & History\n(grouped responses)" as UC_PatReqs
+'   usecase "Receive Real-Time Response Updates\n(Socket.IO / OneSignal / Realtime)" as UC_PatRT
+
+'   ' Pharmacy
+'   usecase "Manage Pharmacy Profile,\nEmail, Password & Image" as UC_PharProf
+'   usecase "View Pharmacy Request List\n(responded / unavailable flags)" as UC_PharReqs
+'   usecase "Submit Response Offer\n(price, amount, notes, status)" as UC_CreateResp
+'   usecase "Receive Real-Time Request Alerts\n(Socket.IO / OneSignal / Realtime)" as UC_PharRT
+
+'   ' Admin
+'   usecase "Manage Admin Profile,\nEmail & Password" as UC_AdmProf
+'   usecase "List / Inspect Requests &\nResponses (paginated)" as UC_AdmList
+'   usecase "List Pharmacies &\nToggle Active/Disabled Status" as UC_AdmPhar
+'   usecase "Delete Requests, Responses,\nor Pharmacies" as UC_AdmDel
+' }
+
+' ' Guest associations
+' Guest --> UC_Dir
+' Guest --> UC_PatSign
+' Guest --> UC_PharSign
+' Guest --> UC_OTP
+' Guest --> UC_Login
+' Guest --> UC_Reset
+
+' ' Patient associations
+' Patient --> UC_Dir
+' Patient --> UC_Login
+' Patient --> UC_PatProf
+' Patient --> UC_CreateReq
+' Patient --> UC_PatReqs
+' Patient --> UC_PatRT
+
+' ' Pharmacy associations
+' Pharmacy --> UC_Dir
+' Pharmacy --> UC_Login
+' Pharmacy --> UC_PharProf
+' Pharmacy --> UC_PharReqs
+' Pharmacy --> UC_CreateResp
+' Pharmacy --> UC_PharRT
+
+' ' Admin associations
+' Admin --> UC_Login
+' Admin --> UC_AdmProf
+' Admin --> UC_AdmList
+' Admin --> UC_AdmPhar
+' Admin --> UC_AdmDel
+
+' @enduml
+
+@startuml
+top to bottom direction
+skinparam packageStyle rectangle
+skinparam nodesep 15
+skinparam ranksep 25
+skinparam padding 2
+skinparam shadowing false
+skinparam defaultFontSize 11
+
+' Actors فوق
+actor "Guest /\nPublic User" as Guest
 actor "Patient" as Patient
+
+rectangle "Dawak Platform" {
+  package "Public & Auth" as P_Auth {
+    usecase "Explore Public Pharmacy Directory\n(GET /data-lists/pharmacies)" as UC_Dir
+    usecase "Patient Signup\n(POST /auth/patient/signup)" as UC_PatSign
+    usecase "Pharmacy Signup + PDF\n(POST /auth/pharmacy/signup)" as UC_PharSign
+    usecase "Verify / Resend OTP" as UC_OTP
+    usecase "Login (Cookie / Bearer)" as UC_Login
+    usecase "Recover / Reset Password" as UC_Reset
+  }
+
+  package "Patient Module" as P_Pat {
+    usecase "Manage Patient Profile,\nEmail, Password & Image" as UC_PatProf
+    usecase "Create Medication Request\n(name / prescription image)" as UC_CreateReq
+    usecase "View Request Details & History" as UC_PatReqs
+    usecase "Receive Real-Time Updates\n(Socket.IO / OneSignal)" as UC_PatRT
+  }
+
+  package "Pharmacy Module" as P_Phar {
+    usecase "Manage Pharmacy Profile,\nEmail, Password & Image" as UC_PharProf
+    usecase "View Pharmacy Request List\n(responded / unavailable)" as UC_PharReqs
+    usecase "Submit Response Offer\n(price, amount, notes, status)" as UC_CreateResp
+    usecase "Receive Real-Time Alerts\n(Socket.IO / OneSignal)" as UC_PharRT
+  }
+
+  package "Admin Module" as P_Adm {
+    usecase "Manage Admin Profile,\nEmail & Password" as UC_AdmProf
+    usecase "List / Inspect Requests &\nResponses (paginated)" as UC_AdmList
+    usecase "List Pharmacies &\nToggle Active/Disabled" as UC_AdmPhar
+    usecase "Delete Requests, Responses,\nor Pharmacies" as UC_AdmDel
+  }
+}
+
+' Actors تحت
 actor "Pharmacy" as Pharmacy
 actor "Admin" as Admin
 
-rectangle "Dawak Platform" {
-  ' Public & Auth
-  usecase "Explore Public Pharmacy Directory\n(GET /data-lists/pharmacies)" as UC_Dir
-  usecase "Patient Signup\n(POST /auth/patient/signup)" as UC_PatSign
-  usecase "Pharmacy Signup + Document PDF\n(POST /auth/pharmacy/signup)" as UC_PharSign
-  usecase "Verify / Resend Signup OTP" as UC_OTP
-  usecase "Login (HTTP-only cookie / Bearer)" as UC_Login
-  usecase "Recover / Reset Password" as UC_Reset
+' --- إجبار الترتيب يكون 2x2 ---
+P_Auth -[hidden]right-> P_Pat
+P_Phar -[hidden]right-> P_Adm
+P_Auth -[hidden]down-> P_Phar
+P_Pat -[hidden]down-> P_Adm
 
-  ' Patient
-  usecase "Manage Patient Profile,\nEmail, Password & Image" as UC_PatProf
-  usecase "Create Medication Request\n(name and/or prescription image)" as UC_CreateReq
-  usecase "View Request Details & History\n(grouped responses)" as UC_PatReqs
-  usecase "Receive Real-Time Response Updates\n(Socket.IO / OneSignal / Realtime)" as UC_PatRT
-
-  ' Pharmacy
-  usecase "Manage Pharmacy Profile,\nEmail, Password & Image" as UC_PharProf
-  usecase "View Pharmacy Request List\n(responded / unavailable flags)" as UC_PharReqs
-  usecase "Submit Response Offer\n(price, amount, notes, status)" as UC_CreateResp
-  usecase "Receive Real-Time Request Alerts\n(Socket.IO / OneSignal / Realtime)" as UC_PharRT
-
-  ' Admin
-  usecase "Manage Admin Profile,\nEmail & Password" as UC_AdmProf
-  usecase "List / Inspect Requests &\nResponses (paginated)" as UC_AdmList
-  usecase "List Pharmacies &\nToggle Active/Disabled Status" as UC_AdmPhar
-  usecase "Delete Requests, Responses,\nor Pharmacies" as UC_AdmDel
-}
-
-' Guest associations
+' --- علاقات الصف الأول (فوق) ---
 Guest --> UC_Dir
 Guest --> UC_PatSign
 Guest --> UC_PharSign
@@ -43,7 +131,6 @@ Guest --> UC_OTP
 Guest --> UC_Login
 Guest --> UC_Reset
 
-' Patient associations
 Patient --> UC_Dir
 Patient --> UC_Login
 Patient --> UC_PatProf
@@ -51,19 +138,18 @@ Patient --> UC_CreateReq
 Patient --> UC_PatReqs
 Patient --> UC_PatRT
 
-' Pharmacy associations
-Pharmacy --> UC_Dir
-Pharmacy --> UC_Login
-Pharmacy --> UC_PharProf
-Pharmacy --> UC_PharReqs
-Pharmacy --> UC_CreateResp
-Pharmacy --> UC_PharRT
+' --- علاقات الصف الثاني (تحت) ---
+UC_Dir <-- Pharmacy
+UC_Login <-- Pharmacy
+UC_PharProf <-- Pharmacy
+UC_PharReqs <-- Pharmacy
+UC_CreateResp <-- Pharmacy
+UC_PharRT <-- Pharmacy
 
-' Admin associations
-Admin --> UC_Login
-Admin --> UC_AdmProf
-Admin --> UC_AdmList
-Admin --> UC_AdmPhar
-Admin --> UC_AdmDel
+UC_Login <-- Admin
+UC_AdmProf <-- Admin
+UC_AdmList <-- Admin
+UC_AdmPhar <-- Admin
+UC_AdmDel <-- Admin
 
 @enduml

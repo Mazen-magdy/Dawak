@@ -9,6 +9,13 @@ export async function POST(request: Request) {
             { status: 401 },
         );
     }
+    const refresh_token = (await cookies()).get("refresh-token")?.value;
+    if (!refresh_token) {
+        return NextResponse.json(
+            { success: false, message: "Authentication required." },
+            { status: 401 },
+        );
+    }
 
     const apiUrl = process.env.NEXT_PUBLIC_API_URL;
     if (!apiUrl) {
@@ -23,6 +30,7 @@ export async function POST(request: Request) {
         method: "PATCH",
         headers: {
             Authorization: `Bearer ${token}`,
+            "x-refresh-token": refresh_token,
             "Content-Type": "application/json",
         },
         body: JSON.stringify(body),

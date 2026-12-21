@@ -3,6 +3,7 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
 import { toast } from "react-toastify";
+import OtpInput from "../../loginComponents/forgetpassword/OtpInput";
 
 type EditEmailProps = {
     onClose: () => void;
@@ -14,30 +15,58 @@ const inputClassName =
 export default function EditEmail({ onClose }: EditEmailProps) {
     const [email, setEmail] = useState("");
     const [loading, setLoading] = useState(false);
+    const [verify, setVerify] = useState(0);
+    const [otp, setOtp] = useState("");
     async function handleSubmit(event: FormEvent<HTMLFormElement>) {
         setLoading(true);
         event.preventDefault();
         try{
             console.log(email);
-            const res = await fetch('/api/patient/changeEmail',{
-                method : "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                },
-                body : JSON.stringify({
-                    email : email
+            if(!verify){
+
+                const res = await fetch('/api/patient/changeEmail',{
+                    method : "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                    },
+                    body : JSON.stringify({
+                        email : email
+                    })
                 })
-            })
-            const result = await res.json();
-            console.log(result)
-            if(result.status){
-                onClose();
-                toast.success("تم تغيير البريد الإلكتروني بنجاح");
+                const result = await res.json();
+                console.log(result)
+                if(result.status){
+                    setVerify(1)
+                    // onClose();
+                    // toast.success("تم تغيير البريد الإلكتروني بنجاح");
+                }
+                else{
+                    toast.error("حدث خطأ");
+                }
+                setLoading(false);
             }
             else{
-                toast.error("حدث خطأ");
+                const res = await fetch('/api/patient/verify-email-otp',{
+                    method : "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                    },
+                    body : JSON.stringify({
+                        email : email,
+                        otp : otp
+                    })
+                })
+                const result = await res.json();
+                console.log(result)
+                if(result.success){
+                    onClose();
+                    toast.success("تم تغيير البريد الإلكتروني بنجاح");
+                }
+                else{
+                    toast.error("حدث خطأ");
+                }
+                setLoading(false);
             }
-            setLoading(false);
         }
         catch(e){
             setLoading(false);
@@ -81,6 +110,7 @@ export default function EditEmail({ onClose }: EditEmailProps) {
                 </header>
 
                 <form className="space-y-6 p-5 sm:p-7" onSubmit={handleSubmit}>
+                    {!verify ? 
                     <label className="block text-sm font-bold text-grey-dark" htmlFor="new-email">
                         البريد الإلكتروني الجديد
                         <input
@@ -94,8 +124,9 @@ export default function EditEmail({ onClose }: EditEmailProps) {
                             required
                             type="email"
                             value={email}
-                        />
+                            />
                     </label>
+                    : <OtpInput value={otp} onChange={setOtp} /> }
 
                     <div className="flex flex-col-reverse gap-3 border-t border-stroke pt-5 sm:flex-row">
                         <button

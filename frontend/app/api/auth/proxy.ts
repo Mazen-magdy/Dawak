@@ -11,6 +11,8 @@ export async function forwardAuthRequest(
     request: Request,
     endpoint: AuthEndpoint,
 ) {
+    
+    
     const apiUrl = process.env.NEXT_PUBLIC_API_URL
     if (!apiUrl) {
         return NextResponse.json(
@@ -32,6 +34,7 @@ export async function forwardAuthRequest(
         },
     )
     const payload = await response.json()
-
+    console.log(payload);
+    
     return NextResponse.json(payload, { status: response.status })
 }

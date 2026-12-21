@@ -19,6 +19,7 @@ export async function POST(request : Request){
         }, { status: response.status })
 
     const token = payload.session?.access_token;
+    const refresh_token = payload.session?.refresh_token;
     const maxAge = payload.session?.expires_in;
 
     if(!token || typeof maxAge !== "number")
@@ -33,6 +34,13 @@ export async function POST(request : Request){
         user: payload.user
     })
     Frontresponse.cookies.set("access-token", token, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV == "production",
+        sameSite : 'lax',
+        path: "/",
+        maxAge : maxAge,
+    })
+    Frontresponse.cookies.set("refresh-token", refresh_token, {
         httpOnly: true,
         secure: process.env.NODE_ENV == "production",
         sameSite : 'lax',

@@ -1,0 +1,90 @@
+
+> dawak@0.1.0 dev
+> next dev
+
+▲ Next.js 16.4.3 (Turbopack)
+- Local:         http://localhost:3000
+- Network:       http://192.168.1.28:3000
+- Environments: .env
+✓ Ready in 398ms
+✓ Running next.config.ts took 40ms
+- Cache Components enabled
+- Partial Prefetching enabled
+- Experiments (use with caution):
+  ✓ agentFeedback
+  · staleTimes
+
+ GET /api/data-lists/pharmacies?page=1&limit=4 200 in 471ms (next.js: 57ms, application-code: 414ms)
+{
+  success: true,
+  message: 'Pharmacies retrieved successfully.',
+  pharmacies: [
+    {
+      id: 'dfc90121-8341-4978-997d-4268d734e435',
+      name: 'El Ezaby',
+      description: '',
+      image: 'https://mmdufssxglpvtoqiokpj.supabase.co/storage/v1/object/public/patient_images/dfc90121-8341-4978-997d-4268d734e435',
+      phone: '00123456789',
+      address: 'شارع يسرى راغب, الشياخة السادسة, أسيوط, مصر',
+      latitude: 27.1801999549218,
+      longitude: 31.1861710356781,
+      status: 'active',
+      links: null,
+      created_at: '2026-12-21T17:51:28.114566+00:00',
+      last_modified: '2026-12-21T17:57:38.636+00:00'
+    },
+    {
+      id: '1948105c-f076-43ea-b075-52c6b9edcb13',
+      name: 'صيدلية تجريبية و',
+      description: null,
+      image: null,
+      phone: '+966500000006',
+      address: '15, تبوك, محافظة تبوك, منطقة تبوك, السعودية',
+      latitude: 28.382641205582,
+      longitude: 36.6526222229004,
+      status: 'active',
+      links: null,
+      created_at: '2026-12-19T00:40:18.035908+00:00',
+      last_modified: '2026-12-19T00:40:36.953+00:00'
+    },
+    {
+      id: '2964256a-afa7-4c7f-a439-c50c7f3c39e6',
+      name: 'صيدلية تجريبية هـ',
+      description: null,
+      image: null,
+      phone: '+966500000005',
+      address: 'مطــار الامير سلطان بن عبدالعزيز الدولي, تبوك, محافظة تبوك, منطقة تبوك, 47911, السعودية',
+      latitude: 28.3824901790599,
+      longitude: 36.5912103652954,
+      status: 'active',
+      links: null,
+      created_at: '2026-12-19T00:31:59.255423+00:00',
+      last_modified: '2026-12-19T00:32:20.464+00:00'
+    },
+    {
+      id: 'c9429425-470f-47d3-a122-bc8f54f4f487',
+      name: 'صيدلية تجريبية د',
+      description: null,
+      image: null,
+      phone: '+966500000004',
+      address: 'الفيصلية الجنوبية, تبوك, محافظة تبوك, منطقة تبوك, 47911, السعودية',
+      latitude: 28.3824901790599,
+      longitude: 36.5870904922485,
+      status: 'active',
+      links: null,
+      created_at: '2026-12-19T00:31:10.361332+00:00',
+      last_modified: '2026-12-19T00:31:32.017+00:00'
+    }
+  ],
+  pagination: {
+    page: 1,
+    limit: 4,
+    total: 26,
+    totalPages: 7,
+    hasNextPage: true,
+    hasPreviousPage: false
+  }
+}
+ GET /main 200 in 979ms (next.js: 210ms, application-code: 769ms)
+[browser] Image with src "http://localhost:3000/_next/static/media/location.2mo1crsc_8l58.svg" has either width or height modified, but not the other. If you use CSS to change the size of your image, also include the styles 'width: "auto"' or 'height: "auto"' to maintain the aspect ratio.
+ GET /signup 200 in 51ms (next.js: 8ms, application-code: 42ms)

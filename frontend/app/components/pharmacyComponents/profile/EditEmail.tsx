@@ -5,6 +5,8 @@ import type { FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "react-toastify";
 
+import OtpInput from "../../loginComponents/forgetpassword/OtpInput";
+
 type EditEmailProps = {
     onClose: () => void;
     endpoint?: string;
@@ -25,6 +27,8 @@ export default function EditEmail({
 }: EditEmailProps) {
     const router = useRouter();
     const [email, setEmail] = useState(initialEmail);
+    const [verify, setVerify] = useState(0);
+    const [otp, setOtp] = useState("");
     const [loading, setLoading] = useState(false);
 
     async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -32,21 +36,43 @@ export default function EditEmail({
         setLoading(true);
 
         try {
-            const response = await fetch(endpoint, {
-                method,
-                headers: {
-                    "Content-Type": "application/json",
-                },
-                body: JSON.stringify({ email }),
-            });
-            const result = await response.json();
-            if (!response.ok || !result.success) {
-                throw new Error(result.message || "تعذر تحديث البريد الإلكتروني.");
-            }
+            if(!verify){
 
-            onClose();
-            toast.success("تم تحديث البريد الإلكتروني بنجاح.");
-            router.refresh();
+                const response = await fetch(endpoint, {
+                    method,
+                    headers: {
+                        "Content-Type": "application/json",
+                    },
+                    body: JSON.stringify({ email }),
+                });
+                const result = await response.json();
+                if (!response.ok || !result.success) {
+                    throw new Error(result.message || "تعذر تحديث البريد الإلكتروني.");
+                }
+                setVerify(1);
+                // onClose();
+                // toast.success("تم تحديث البريد الإلكتروني بنجاح.");
+                // router.refresh();
+            }
+            else{
+                console.log(otp);
+                
+                const response = await fetch(`/api/pharmacy/verify-email-otp`, {
+                    method : "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                    },
+                    body: JSON.stringify({ email, otp }),
+                });
+                const result = await response.json();
+                if (!response.ok || !result.success) {
+                    throw new Error(result.message || "تعذر التحقق من الرمز.");
+                }
+                
+                onClose();
+                toast.success("تم تحديث البريد الإلكتروني بنجاح.");
+                router.refresh();
+            }
         } catch (submitError) {
             const message = submitError instanceof Error
                 ? submitError.message
@@ -92,8 +118,8 @@ export default function EditEmail({
                         ×
                     </button>
                 </header>
-
                 <form className="space-y-6 p-5 sm:p-7" onSubmit={handleSubmit}>
+                {!verify?
                     <label className="block text-sm font-bold text-grey-dark" htmlFor="profile-new-email">
                         البريد الإلكتروني الجديد
                         <input
@@ -109,7 +135,9 @@ export default function EditEmail({
                             value={email}
                         />
                     </label>
+                    : <OtpInput value={otp} onChange={setOtp}/>
 
+                    }
                     <div className="flex flex-col-reverse gap-3 border-t border-stroke pt-5 sm:flex-row">
                         <button
                             className="min-h-12 flex-1 rounded-xl border border-stroke px-5 font-bold text-grey-dark transition hover:bg-background"
@@ -126,7 +154,7 @@ export default function EditEmail({
                             {loading ? "جارٍ التحديث..." : "تحديث البريد الإلكتروني"}
                         </button>
                     </div>
-                </form>
+                </form> 
             </section>
         </div>
     );
