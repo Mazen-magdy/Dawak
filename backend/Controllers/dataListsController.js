@@ -82,6 +82,8 @@ const getCairoDayRange = () => {
  */
 export const getPharmacies = async (req, res) => {
     try {
+
+        console.log("getPharmacies req query: ", req.query);
         const page = Math.max(1, parseInt(req.query.page, 10) || 1);
 
         const limit = Math.min(
