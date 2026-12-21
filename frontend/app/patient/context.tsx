@@ -7,7 +7,7 @@ export type DawakRequest = {
     id: number
     name: string | null
     image: string | null
-    status: string
+    status: "completed" | "expired" | "pending"
     created_at: string
     responses: {
         status: boolean

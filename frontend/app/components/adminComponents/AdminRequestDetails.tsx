@@ -16,7 +16,7 @@ type AdminRequest = {
     created_at: string;
     name: string | null;
     image: string | null;
-    status: string;
+    status: "completed" | "expired" | "pending";
     patient_id: string;
     responses: PharmacyResponse[];
 };
@@ -121,10 +121,10 @@ export default function AdminRequestDetails({ id }: { id: string }) {
             <Header
                 title={request.name ?? "طلب دواء من صورة"}
                 date={new Date(request.created_at)}
-                status={request.status === "completed"}
+                status={request.status}
                 image={request.image}
             />
-            <Responses responses={request.responses} />
+            <Responses responses={request.responses} requestStatus={request.status} />
             <button
                 className="mt-5 rounded-xl bg-state-color-red px-5 py-3 font-bold text-error disabled:cursor-wait disabled:opacity-50"
                 disabled={deleting}

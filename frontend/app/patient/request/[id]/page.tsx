@@ -12,6 +12,7 @@ import usePatientResponseSocket from "@/app/components/patientComponents/usePati
 import type { PharmacyResponse } from "@/app/components/patientComponents/request/types"
 import { usePatientRequests } from "../../context"
 import VisitedPharmacies from "@/app/components/patientComponents/request/VisitedPharmacies"
+import type { PharmacyData } from "@/app/components/generalComponents/pharmacyDirectory/types"
 
 
 export type RequestDetails = {
@@ -21,7 +22,7 @@ export type RequestDetails = {
     status : "completed" | "expired" | "pending" 
     created_at: string
     patient_id: string
-    visited_pharmacies: unknown[]
+    visited_pharmacies: PharmacyData[]
     responses: PharmacyResponse[]
 }
 
